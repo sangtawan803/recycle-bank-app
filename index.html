@@ -2,7 +2,11 @@
 <html lang="th" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1329">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>ธนาคารมูลฝอยรีไซเคิล รพ.๕๐ พรรษาฯ</title>
   
   <!-- Google Fonts: Kanit -->
@@ -179,6 +183,58 @@
     .pill-delete   { background: linear-gradient(135deg, #ef4444, #b91c1c); }
     .pill-add      { background: linear-gradient(135deg, #22c55e, #15803d); }
 
+    /* Cross-Platform Back / Next Step Navigation Buttons (PC, Android & iOS) */
+    .nav-step-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.48rem 1rem;
+      min-height: 38px;
+      border-radius: 0.85rem;
+      background-color: #0d162d;
+      color: #34d399;
+      border: 1.5px solid rgba(16, 185, 129, 0.55);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .nav-step-btn:hover:not(:disabled) {
+      background-color: rgba(16, 185, 129, 0.16);
+      border-color: #34d399;
+      color: #6ee7b7;
+    }
+    .nav-step-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .nav-step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      border-color: rgba(71, 85, 105, 0.5);
+      color: #64748b;
+    }
+    #mobile-nav-bar {
+      padding-bottom: max(0.55rem, env(safe-area-inset-bottom));
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    @media (max-width: 1023px) {
+      #mobile-nav-bar .nav-step-btn {
+        min-height: 44px;
+        padding: 0.55rem 0.95rem;
+        font-size: 0.85rem;
+      }
+    }
+
     /* Print styling */
     @media print {
       /* RESET everything for clean print */
@@ -196,7 +252,8 @@
       /* Hide sidebar, topbar, main content, and non-printable modals by default */
       aside, header, main, .no-print, .hidden,
       #auth-modal, #line-send-modal, #supabase-modal, #import-modal,
-      #sidebar, #sidebar-overlay, #btn-toggle-sidebar {
+      #sidebar, #sidebar-overlay, #btn-toggle-sidebar,
+      #mobile-nav-bar, #desktop-nav-footer {
         display: none !important;
       }
 
@@ -497,11 +554,22 @@
   <!-- MAIN CONTENT AREA -->
   <div class="flex-1 flex flex-col min-h-screen min-w-0 w-full overflow-x-hidden">
     
-    <header class="min-h-[56px] bg-[#0b1329]/90 backdrop-blur border-b border-slate-800 px-2.5 sm:px-6 py-2 flex items-center justify-between gap-2 sticky top-0 z-20">
+    <header class="min-h-[56px] bg-[#0b1329]/90 backdrop-blur border-b border-slate-800 px-2.5 sm:px-6 py-2 flex items-center justify-between gap-2 sticky top-0 z-20" style="padding-top: max(0.5rem, env(safe-area-inset-top));">
       <div class="flex items-center space-x-2 min-w-0">
         <button onclick="toggleSidebar()" id="btn-toggle-sidebar" class="p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 text-slate-300 hover:text-white transition flex-shrink-0 cursor-pointer" title="เปิด/ปิดเมนู" aria-label="เปิด/ปิดเมนู">
           <i class="fa-solid fa-bars text-lg"></i>
         </button>
+        <!-- Desktop & Tablet Header Back / Next Navigation -->
+        <div class="hidden md:flex items-center space-x-2 flex-shrink-0 no-print">
+          <button type="button" onclick="navigateTabStep(-1)" class="nav-step-btn nav-btn-prev" aria-label="ย้อนกลับ">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+            <span>ย้อนกลับ</span>
+          </button>
+          <button type="button" onclick="navigateTabStep(1)" class="nav-step-btn nav-btn-next" aria-label="ถัดไป">
+            <span>ถัดไป</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </div>
         <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
@@ -526,7 +594,7 @@
       </div>
     </header>
 
-    <main class="p-3 sm:p-6 space-y-4 sm:space-y-6 flex-grow">
+    <main class="p-3 sm:p-6 pb-24 lg:pb-8 space-y-4 sm:space-y-6 flex-grow">
 
       <!-- DASHBOARD -->
       <section id="view-dashboard" class="tab-content hidden space-y-6">
@@ -1935,7 +2003,39 @@
         </div>
       </section>
 
+      <!-- DESKTOP BOTTOM BACK / NEXT NAVIGATION FOOTER -->
+      <div id="desktop-nav-footer" class="hidden lg:flex items-center justify-between pt-4 mt-4 border-t border-slate-800/80 no-print">
+        <button type="button" onclick="navigateTabStep(-1)" class="nav-step-btn nav-btn-prev">
+          <i class="fa-solid fa-arrow-left text-xs"></i>
+          <span>ย้อนกลับ</span>
+        </button>
+        <div class="text-xs text-slate-400 font-medium flex items-center space-x-2">
+          <span class="nav-current-page-label text-emerald-300 font-bold">บันทึกการรับซื้อ</span>
+          <span class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-[11px] font-mono text-slate-300 nav-current-page-index">2 / 11</span>
+        </div>
+        <button type="button" onclick="navigateTabStep(1)" class="nav-step-btn nav-btn-next">
+          <span>ถัดไป</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </div>
+
     </main>
+
+    <!-- MOBILE & TABLET STICKY BOTTOM BACK / NEXT BAR (Android & iOS Safe Area) -->
+    <nav id="mobile-nav-bar" aria-label="แถบเปลี่ยนหน้า" class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#0b1329]/95 border-t border-slate-800/90 px-3 pt-2 flex items-center justify-between gap-2 shadow-[0_-4px_24px_rgba(0,0,0,0.45)] no-print">
+      <button type="button" onclick="navigateTabStep(-1)" class="nav-step-btn nav-btn-prev flex-shrink-0">
+        <i class="fa-solid fa-arrow-left text-xs"></i>
+        <span>ย้อนกลับ</span>
+      </button>
+      <div class="min-w-0 flex-1 text-center px-1">
+        <div class="nav-current-page-label text-[11px] font-bold text-emerald-300 truncate">บันทึกการรับซื้อ</div>
+        <div class="nav-current-page-index text-[10px] font-mono text-slate-400">2 / 11</div>
+      </div>
+      <button type="button" onclick="navigateTabStep(1)" class="nav-step-btn nav-btn-next flex-shrink-0">
+        <span>ถัดไป</span>
+        <i class="fa-solid fa-arrow-right text-xs"></i>
+      </button>
+    </nav>
   </div>
 
   <!-- MODAL: SUPABASE DATABASE CONNECTION SETTINGS (MATCHING SCREENSHOT 1) -->
@@ -2110,19 +2210,19 @@
   <!-- RECEIPT MODAL FOR TRANSACTION PREVIEW & PRINT/DOWNLOAD -->
   <div id="receipt-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden flex items-center justify-center p-2 sm:p-4 overflow-hidden">
     <div class="bg-[#0f172a] rounded-2xl max-w-7xl w-full max-h-[92vh] flex flex-col border border-slate-800 shadow-2xl overflow-hidden my-auto">
-      <div class="flex-none flex items-center justify-between p-4 border-b border-slate-800 bg-[#0b1329] z-10 no-print">
-        <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-          <i class="fa-solid fa-receipt text-emerald-400"></i>
-          <span>ตัวอย่างพรีวิวใบเสร็จ (ก่อนสั่งพิมพ์ / ดาวน์โหลด PDF)</span>
+      <div class="flex-none flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4 border-b border-slate-800 bg-[#0b1329] z-10 no-print">
+        <h3 class="text-xs sm:text-sm font-bold text-white flex items-center space-x-2 min-w-0">
+          <i class="fa-solid fa-receipt text-emerald-400 flex-shrink-0"></i>
+          <span class="truncate">ตัวอย่างพรีวิวใบเสร็จ (ก่อนสั่งพิมพ์ / ดาวน์โหลด PDF)</span>
         </h3>
-        <div class="flex space-x-2">
-          <button onclick="window.print()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button onclick="window.print()" class="px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition min-h-[38px]">
             <i class="fa-solid fa-print"></i> <span>พิมพ์เอกสาร</span>
           </button>
-          <button onclick="downloadReceiptPDF()" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition">
+          <button onclick="downloadReceiptPDF()" class="px-3 sm:px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition min-h-[38px]">
             <i class="fa-solid fa-file-pdf"></i> <span>ดาวน์โหลด PDF</span>
           </button>
-          <button onclick="closeReceiptModal()" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-700 transition">ปิดหน้าต่าง</button>
+          <button onclick="closeReceiptModal()" class="px-3 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-700 transition cursor-pointer min-h-[38px]">ปิดหน้าต่าง</button>
         </div>
       </div>
 
@@ -2226,23 +2326,23 @@
   <!-- MONTHLY RECEIPT PREVIEW MODAL -->
   <div id="monthly-receipt-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden flex items-center justify-center p-2 sm:p-4 overflow-hidden">
     <div class="bg-[#0f172a] rounded-2xl max-w-7xl w-full max-h-[92vh] flex flex-col border border-slate-800 shadow-2xl overflow-hidden my-auto">
-      <div class="flex-none flex items-center justify-between p-4 border-b border-slate-800 bg-[#0b1329] z-10 no-print">
-        <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-          <i class="fa-solid fa-receipt text-purple-400"></i>
-          <span>ตัวอย่างพรีวิวใบเสร็จสรุปเดือน (ก่อนสั่งพิมพ์ / ดาวน์โหลด PDF)</span>
+      <div class="flex-none flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4 border-b border-slate-800 bg-[#0b1329] z-10 no-print">
+        <h3 class="text-xs sm:text-sm font-bold text-white flex items-center space-x-2 min-w-0">
+          <i class="fa-solid fa-receipt text-purple-400 flex-shrink-0"></i>
+          <span class="truncate">ตัวอย่างพรีวิวใบเสร็จสรุปเดือน (ก่อนสั่งพิมพ์ / ดาวน์โหลด PDF)</span>
         </h3>
-        <div class="flex space-x-2">
-          <button onclick="window.print()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button onclick="window.print()" class="px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition min-h-[38px]">
             <i class="fa-solid fa-print"></i> <span>พิมพ์เอกสาร</span>
           </button>
-          <button onclick="downloadMonthlyReceiptPDF()" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition">
+          <button onclick="downloadMonthlyReceiptPDF()" class="px-3 sm:px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition min-h-[38px]">
             <i class="fa-solid fa-file-pdf"></i> <span>ดาวน์โหลด PDF</span>
           </button>
-          <button onclick="closeMonthlyReceiptModal()" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-700 transition">ปิดหน้าต่าง</button>
+          <button onclick="closeMonthlyReceiptModal()" class="px-3 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-700 transition cursor-pointer min-h-[38px]">ปิดหน้าต่าง</button>
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-900/40">
+      <div class="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-900/40">
         <div id="monthly-print-modal-body">
         </div>
       </div>
@@ -2252,24 +2352,24 @@
   <!-- GENERAL REPORT PREVIEW MODAL -->
   <div id="general-report-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden flex items-center justify-center p-2 sm:p-4 overflow-hidden">
     <div class="bg-[#0f172a] rounded-2xl max-w-7xl w-full max-h-[92vh] flex flex-col border border-slate-800 shadow-2xl overflow-hidden my-auto">
-      <div class="flex-none flex items-center justify-between p-4 border-b border-slate-800 bg-[#0b1329] z-10 no-print">
-        <h3 class="text-sm font-bold text-white flex items-center space-x-2">
-          <i class="fa-solid fa-eye text-cyan-400"></i>
-          <span id="general-report-modal-title">ตัวอย่างพรีวิวรายงาน (ก่อนสั่งพิมพ์ / ดาวน์โหลด PDF)</span>
+      <div class="flex-none flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4 border-b border-slate-800 bg-[#0b1329] z-10 no-print">
+        <h3 class="text-xs sm:text-sm font-bold text-white flex items-center space-x-2 min-w-0">
+          <i class="fa-solid fa-eye text-cyan-400 flex-shrink-0"></i>
+          <span id="general-report-modal-title" class="truncate">ตัวอย่างพรีวิวรายงาน (ก่อนสั่งพิมพ์ / ดาวน์โหลด PDF)</span>
         </h3>
-        <div class="flex space-x-2">
-          <button onclick="window.print()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button onclick="window.print()" class="px-3 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition min-h-[38px]">
             <i class="fa-solid fa-print"></i> <span>พิมพ์เอกสาร</span>
           </button>
-          <button onclick="downloadGeneralReportPDF()" class="px-4 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition">
+          <button onclick="downloadGeneralReportPDF()" class="px-3 sm:px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-xs font-bold flex items-center space-x-1 cursor-pointer transition min-h-[38px]">
             <i class="fa-solid fa-file-pdf"></i> <span>ดาวน์โหลด PDF</span>
           </button>
-          <button onclick="closeGeneralReportModal()" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-700 transition">ปิดหน้าต่าง</button>
+          <button onclick="closeGeneralReportModal()" class="px-3 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-700 transition cursor-pointer min-h-[38px]">ปิดหน้าต่าง</button>
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-900/40">
-        <div id="general-report-modal-body" class="bg-white p-6 sm:p-8 rounded-xl shadow-inner text-slate-900 overflow-x-auto">
+      <div class="flex-1 overflow-y-auto p-3 sm:p-6 bg-slate-900/40">
+        <div id="general-report-modal-body" class="bg-white p-4 sm:p-8 rounded-xl shadow-inner text-slate-900 overflow-x-auto">
         </div>
       </div>
     </div>
@@ -3087,7 +3187,10 @@
         initDefaultThaiMonthDropdowns();
         populateSellEntryDropdowns();
         initAuthSession();
-        switchTab('sell-entry');
+        const hashTab = (window.location.hash || '').replace('#', '').trim();
+        const initialTab = getAccessibleNavTabs().some(t => t.id === hashTab) ? hashTab : 'sell-entry';
+        switchTab(initialTab, { skipHistory: true });
+        try { history.replaceState({ tabId: initialTab }, '', '#' + initialTab); } catch (e) {}
         if (typeof updateLiveSyncMeta === 'function') updateLiveSyncMeta();
       } catch (initErr) {
         console.error('DOMContentLoaded local init error:', initErr);
@@ -3356,11 +3459,14 @@
         }
       }
 
-      // Sidebar Admin-only nav tabs (Admin manages all, User & Viewer read or record)
+      // Sidebar Admin-only nav tabs & buttons (Admin manages all, User & Viewer read or record)
       const adminNavIds = ['nav-departments', 'nav-waste-types', 'nav-stores', 'nav-line-users', 'nav-users-manage', 'nav-backup-restore'];
       adminNavIds.forEach(navId => {
         const el = document.getElementById(navId);
         if (el) el.style.display = isAdmin ? 'flex' : 'none';
+      });
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.style.display = isAdmin ? '' : 'none';
       });
 
       // Viewer restriction in Sell Entry form
@@ -3375,6 +3481,9 @@
         btn.classList.toggle('cursor-not-allowed', isViewer);
       });
       if (permissionNotice) permissionNotice.classList.toggle('hidden', !isViewer);
+
+      // Sync Back/Next navigation bar visibility & boundaries with current role
+      if (typeof updateNavStepButtons === 'function') updateNavStepButtons();
 
       // Re-render only currently visible table to update Action Buttons per role
       if (activeTabId === 'sales-history' && typeof renderSalesHistoryTable === 'function') renderSalesHistoryTable();
@@ -4130,8 +4239,108 @@
       if (monthlyRecMonthEl) monthlyRecMonthEl.value = String(nowParts.month);
     }
 
-    function switchTab(tabId) {
+    // =========================================================================
+    // === CROSS-PLATFORM BACK / NEXT NAVIGATION (PC, Android & iOS) ===
+    // =========================================================================
+    const APP_NAV_TABS = [
+      { id: 'dashboard', label: 'Dashboard' },
+      { id: 'sell-entry', label: 'บันทึกการรับซื้อ' },
+      { id: 'sales-history', label: 'ประวัติการขาย' },
+      { id: 'sales-summary', label: 'สรุปข้อมูลการขายรวม' },
+      { id: 'monthly-receipt', label: 'พิมพ์ใบเสร็จสรุปเดือน' },
+      { id: 'departments', label: 'หน่วยงาน', adminOnly: true },
+      { id: 'waste-types', label: 'ประเภทขยะ', adminOnly: true },
+      { id: 'stores', label: 'ร้านค้ารับซื้อ', adminOnly: true },
+      { id: 'line-users', label: 'ผู้ใช้ & กลุ่ม LINE', adminOnly: true },
+      { id: 'users-manage', label: 'จัดการบัญชีผู้ใช้', adminOnly: true },
+      { id: 'backup-restore', label: 'สำรอง/กู้คืนข้อมูล', adminOnly: true }
+    ];
+
+    function getAccessibleNavTabs() {
+      const isAdmin = (currentUser && currentUser.role === 'Admin');
+      return APP_NAV_TABS.filter(t => isAdmin || !t.adminOnly);
+    }
+
+    function updateNavStepButtons() {
+      const tabs = getAccessibleNavTabs();
+      let idx = tabs.findIndex(t => t.id === activeTabId);
+      if (idx < 0) idx = 0;
+      const curTab = tabs[idx] || { label: '' };
+      const prevTab = idx > 0 ? tabs[idx - 1] : null;
+      const nextTab = idx < tabs.length - 1 ? tabs[idx + 1] : null;
+
+      document.querySelectorAll('.nav-btn-prev').forEach(btn => {
+        btn.disabled = !prevTab;
+        btn.title = prevTab ? `ย้อนกลับไป: ${prevTab.label}` : 'อยู่หน้าแรกแล้ว';
+      });
+      document.querySelectorAll('.nav-btn-next').forEach(btn => {
+        btn.disabled = !nextTab;
+        btn.title = nextTab ? `ถัดไป: ${nextTab.label}` : 'อยู่หน้าสุดท้ายแล้ว';
+      });
+      document.querySelectorAll('.nav-current-page-label').forEach(el => {
+        el.textContent = curTab.label;
+      });
+      document.querySelectorAll('.nav-current-page-index').forEach(el => {
+        el.textContent = `${idx + 1} / ${tabs.length}`;
+      });
+    }
+
+    function navigateTabStep(delta) {
+      const tabs = getAccessibleNavTabs();
+      if (tabs.length === 0) return;
+      let idx = tabs.findIndex(t => t.id === activeTabId);
+      if (idx < 0) idx = 0;
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= tabs.length) return;
+      switchTab(tabs[targetIdx].id);
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+    }
+
+    // Android hardware/gesture Back & iOS Safari history integration
+    window.addEventListener('popstate', (evt) => {
+      // If a preview/dialog modal is open, close it first on system Back
+      const openModals = ['general-report-modal', 'monthly-receipt-modal', 'receipt-modal', 'line-send-modal', 'import-modal', 'supabase-modal'];
+      for (const mId of openModals) {
+        const mEl = document.getElementById(mId);
+        if (mEl && !mEl.classList.contains('hidden')) {
+          mEl.classList.add('hidden');
+          return;
+        }
+      }
+      const stateTab = (evt.state && evt.state.tabId) || (window.location.hash ? window.location.hash.replace('#', '') : '');
+      const tabs = getAccessibleNavTabs();
+      if (stateTab && tabs.some(t => t.id === stateTab) && stateTab !== activeTabId) {
+        switchTab(stateTab, { fromPopState: true });
+      }
+    });
+
+    // PC keyboard shortcuts: Alt + Left Arrow (Back), Alt + Right Arrow (Next)
+    document.addEventListener('keydown', (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); navigateTabStep(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); navigateTabStep(1); }
+    });
+
+    function switchTab(tabId, options = {}) {
+      const tabs = getAccessibleNavTabs();
+      if (tabs.length > 0 && !tabs.some(t => t.id === tabId)) {
+        tabId = tabs[0].id;
+      }
       activeTabId = tabId;
+      // Push browser history state cleanly for Android Back / iOS swipe back
+      if (!options.fromPopState && !options.skipHistory) {
+        try {
+          if (window.location.hash !== '#' + tabId) {
+            history.pushState({ tabId }, '', '#' + tabId);
+          }
+        } catch (e) {}
+      }
       // Auto-close sidebar on mobile & tablet when navigating
       if (window.innerWidth < 1024) {
         const sidebar = document.getElementById('sidebar');
@@ -4156,6 +4365,7 @@
         targetNav.classList.remove('text-slate-400', 'hover:bg-slate-800');
       }
 
+      updateNavStepButtons();
       dirtyTabs.delete(tabId);
       if (tabId === 'dashboard') {
         requestAnimationFrame(() => renderDashboard());
@@ -5157,52 +5367,292 @@ ${itemsListText}
       if (modal) modal.classList.add('hidden');
     }
 
-    // MULTI-PAGE A4 PDF GENERATOR (Renders ต้นฉบับ on Page 1 & สำเนา on Page 2 cleanly!)
+    // =========================================================================
+    // === CROSS-PLATFORM A4 PDF ENGINE (PC + ANDROID + iOS / iPadOS) ===
+    // =========================================================================
+    let _lastGeneratedPdf = { blob: null, url: '', filename: '' };
+
+    function isMobileOrTabletDevice() {
+      const ua = navigator.userAgent || '';
+      const isIPadOS = (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isTouchCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      return /Android|iPhone|iPad|iPod|Mobile|Tablet|Line\/|FBAN|FBAV/i.test(ua) || isIPadOS || (isTouchCoarse && window.innerWidth <= 1280);
+    }
+
+    function isIOSDevice() {
+      const ua = navigator.userAgent || '';
+      return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function triggerDirectPdfDownload() {
+      if (!_lastGeneratedPdf.url || !_lastGeneratedPdf.blob) return false;
+      try {
+        const a = document.createElement('a');
+        a.href = _lastGeneratedPdf.url;
+        a.download = _lastGeneratedPdf.filename || 'Report.pdf';
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          try { document.body.removeChild(a); } catch (e) {}
+        }, 1500);
+        return true;
+      } catch (e) {
+        console.error('triggerDirectPdfDownload error:', e);
+        return false;
+      }
+    }
+
+    async function shareGeneratedPdfFile() {
+      if (!_lastGeneratedPdf.blob) return;
+      try {
+        const file = new File([_lastGeneratedPdf.blob], _lastGeneratedPdf.filename || 'Report.pdf', { type: 'application/pdf' });
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          await navigator.share({
+            files: [file],
+            title: _lastGeneratedPdf.filename,
+            text: 'เอกสาร PDF ระบบธนาคารมูลฝอยรีไซเคิล รพ.๕๐ พรรษา มหาวชิราลงกรณ'
+          });
+        } else {
+          openGeneratedPdfInNewTab();
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.warn('Web Share PDF fallback:', err);
+        openGeneratedPdfInNewTab();
+      }
+    }
+
+    function openGeneratedPdfInNewTab() {
+      if (!_lastGeneratedPdf.url) return;
+      const win = window.open(_lastGeneratedPdf.url, '_blank');
+      if (!win) {
+        // Fallback for strict in-app browsers (LINE / iOS WebView)
+        window.location.href = _lastGeneratedPdf.url;
+      }
+    }
+
+    // MULTI-PAGE A4 PDF GENERATOR (Off-screen A4 staging + iOS memory guard + crisp page slicing)
     async function renderElementToA4PDF(containerEl, filename) {
+      if (!window.jspdf || !window.jspdf.jsPDF || typeof html2canvas !== 'function') {
+        throw new Error('ไม่สามารถโหลดไลบรารีสร้าง PDF ได้ (กรุณาตรวจสอบอินเทอร์เน็ต หรือใช้ปุ่ม "พิมพ์เอกสาร" แทน)');
+      }
+
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pageW = 210;
       const pageH = 297;
-      const marginX = 6;
-      const marginY = 6;
+      const marginX = 7;
+      const marginY = 7;
       const maxW = pageW - marginX * 2;
       const maxH = pageH - marginY * 2;
 
       const sections = containerEl.querySelectorAll('.print-receipt-section');
       const targets = sections.length > 0 ? Array.from(sections) : [containerEl];
 
-      for (let idx = 0; idx < targets.length; idx++) {
-        if (idx > 0) pdf.addPage();
-        const canvas = await html2canvas(targets[idx], {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff'
-        });
-        const imgData = canvas.toDataURL('image/jpeg', 0.95);
-        let drawW = maxW;
-        let drawH = (canvas.height * drawW) / canvas.width;
+      const isMobile = isMobileOrTabletDevice();
+      const stageWidthPx = 960;
 
-        if (drawH <= maxH) {
-          pdf.addImage(imgData, 'JPEG', marginX, marginY, drawW, drawH);
-        } else {
-          // Paginate tall tables cleanly across A4 pages
-          let remainingH = drawH;
-          let yOffset = 0;
-          let firstSlice = true;
-          while (remainingH > 0.5) {
-            if (!firstSlice) pdf.addPage();
-            pdf.addImage(imgData, 'JPEG', marginX, marginY - yOffset, drawW, drawH);
-            remainingH -= maxH;
-            yOffset += maxH;
-            firstSlice = false;
+      // Off-screen full-width A4 staging host (eliminates mobile horizontal clipping & scroll-offset bugs!)
+      const stageHost = document.createElement('div');
+      stageHost.style.cssText = `position:fixed; left:-12000px; top:0; width:${stageWidthPx}px; background:#ffffff; color:#0f172a; padding:0; margin:0; z-index:-1; pointer-events:none; box-sizing:border-box;`;
+      document.body.appendChild(stageHost);
+
+      let pageWritten = 0;
+
+      try {
+        for (let idx = 0; idx < targets.length; idx++) {
+          stageHost.innerHTML = '';
+          const clone = targets[idx].cloneNode(true);
+          clone.style.width = `${stageWidthPx}px`;
+          clone.style.maxWidth = 'none';
+          clone.style.overflow = 'visible';
+          clone.style.maxHeight = 'none';
+          clone.style.backgroundColor = '#ffffff';
+          clone.style.color = '#0f172a';
+          clone.style.boxSizing = 'border-box';
+          if (!clone.style.padding) clone.style.padding = '20px';
+
+          // Unclip any overflow-x-auto tables and hide .no-print blocks inside the staged clone
+          clone.querySelectorAll('.no-print').forEach(el => el.remove());
+          clone.querySelectorAll('.overflow-x-auto, .overflow-y-auto, .overflow-hidden').forEach(el => {
+            el.style.overflow = 'visible';
+            el.style.maxHeight = 'none';
+          });
+          clone.querySelectorAll('table').forEach(tbl => {
+            tbl.style.width = '100%';
+          });
+
+          stageHost.appendChild(clone);
+          // Let browser compute full layout at 960px A4 width before capturing
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+          const captureW = Math.max(stageWidthPx, clone.scrollWidth || stageWidthPx);
+          const captureH = Math.max(200, clone.scrollHeight || clone.offsetHeight || 600);
+
+          // Protect iOS Safari & Android tablets from exceeding Canvas memory limit (~16.7M px)
+          const maxPixels = isMobile ? 7500000 : 18000000;
+          const maxDim = isMobile ? 3400 : 7500;
+          let safeScale = isMobile ? 1.65 : 2;
+          if (captureW * safeScale > maxDim) safeScale = maxDim / captureW;
+          if (captureH * safeScale > maxDim) safeScale = Math.min(safeScale, maxDim / captureH);
+          if (captureW * captureH * safeScale * safeScale > maxPixels) {
+            safeScale = Math.min(safeScale, Math.sqrt(maxPixels / (captureW * captureH)));
+          }
+          safeScale = Math.max(1, Math.min(2, Number(safeScale.toFixed(2))));
+
+          let canvas = await html2canvas(clone, {
+            scale: safeScale,
+            useCORS: true,
+            allowTaint: false,
+            backgroundColor: '#ffffff',
+            width: captureW,
+            height: captureH,
+            windowWidth: Math.max(1024, captureW + 40),
+            scrollX: 0,
+            scrollY: 0,
+            logging: false
+          });
+
+          // Emergency fallback at scale 1 if mobile canvas failed
+          if (!canvas || canvas.width === 0 || canvas.height === 0) {
+            canvas = await html2canvas(clone, {
+              scale: 1,
+              useCORS: true,
+              backgroundColor: '#ffffff',
+              scrollX: 0,
+              scrollY: 0,
+              logging: false
+            });
+          }
+
+          const totalDrawH = (canvas.height * maxW) / canvas.width;
+
+          if (totalDrawH <= maxH) {
+            if (pageWritten > 0) pdf.addPage();
+            const imgData = canvas.toDataURL('image/jpeg', 0.94);
+            pdf.addImage(imgData, 'JPEG', marginX, marginY, maxW, totalDrawH);
+            pageWritten++;
+          } else {
+            // Slice tall tables cleanly page-by-page with crisp margins & zero bleed
+            const pxPerMm = canvas.width / maxW;
+            const sliceHeightPx = Math.floor(maxH * pxPerMm);
+            let srcY = 0;
+
+            while (srcY < canvas.height) {
+              if (pageWritten > 0) pdf.addPage();
+              const curSliceH = Math.min(sliceHeightPx, canvas.height - srcY);
+              const sliceCanvas = document.createElement('canvas');
+              sliceCanvas.width = canvas.width;
+              sliceCanvas.height = curSliceH;
+              const sCtx = sliceCanvas.getContext('2d');
+              sCtx.fillStyle = '#ffffff';
+              sCtx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+              sCtx.drawImage(canvas, 0, srcY, canvas.width, curSliceH, 0, 0, canvas.width, curSliceH);
+
+              const sliceImg = sliceCanvas.toDataURL('image/jpeg', 0.94);
+              const sliceDrawH = curSliceH / pxPerMm;
+              pdf.addImage(sliceImg, 'JPEG', marginX, marginY, maxW, sliceDrawH);
+              pageWritten++;
+              srcY += curSliceH;
+            }
           }
         }
+      } finally {
+        if (stageHost.parentNode) stageHost.parentNode.removeChild(stageHost);
       }
 
-      pdf.save(filename);
+      // Generate real Blob URL and keep it alive for mobile/tablet download & share actions
+      const pdfBlob = pdf.output('blob');
+      if (_lastGeneratedPdf.url) {
+        const oldUrl = _lastGeneratedPdf.url;
+        setTimeout(() => { try { URL.revokeObjectURL(oldUrl); } catch (e) {} }, 120000);
+      }
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      _lastGeneratedPdf = { blob: pdfBlob, url: blobUrl, filename: filename };
+
+      // Trigger automatic download immediately on Desktop and Android Chrome (best effort)
+      const isIOS = isIOSDevice();
+      if (!isIOS) {
+        triggerDirectPdfDownload();
+      }
+
+      return _lastGeneratedPdf;
     }
 
-    // DOWNLOAD RECEIPT PDF DIRECTLY TO DEVICE
+    function showPdfReadyDialog(filename) {
+      const isMobile = isMobileOrTabletDevice();
+      const canShareFile = (() => {
+        try {
+          if (!navigator.share || !_lastGeneratedPdf.blob) return false;
+          const testFile = new File([_lastGeneratedPdf.blob], filename, { type: 'application/pdf' });
+          return !navigator.canShare || navigator.canShare({ files: [testFile] });
+        } catch (e) {
+          return false;
+        }
+      })();
+
+      if (!isMobile) {
+        Swal.fire({
+          title: 'ดาวน์โหลด PDF สำเร็จ!',
+          html: `
+            <div class="text-xs text-slate-300 space-y-3">
+              <div>บันทึกไฟล์ <b class="text-emerald-400">${escapeHtml(filename)}</b> เรียบร้อยแล้ว</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button type="button" onclick="openGeneratedPdfInNewTab()" class="px-3.5 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-bold cursor-pointer">
+                  <i class="fa-solid fa-up-right-from-square mr-1"></i> เปิดดูไฟล์ PDF
+                </button>
+                <button type="button" onclick="triggerDirectPdfDownload()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-100 rounded-xl text-xs font-semibold cursor-pointer">
+                  <i class="fa-solid fa-download mr-1"></i> ดาวน์โหลดอีกครั้ง
+                </button>
+              </div>
+            </div>
+          `,
+          icon: 'success',
+          background: '#0f172a',
+          color: '#f1f5f9',
+          confirmButtonText: 'ตกลง',
+          confirmButtonColor: '#10b981'
+        });
+        return;
+      }
+
+      // Mobile / Tablet (Android & iOS/iPadOS): Fresh user-gesture buttons so OS NEVER blocks saving!
+      Swal.fire({
+        title: 'สร้างไฟล์ PDF สำเร็จ!',
+        html: `
+          <div class="text-xs text-slate-300 space-y-3 font-sans">
+            <div class="font-mono text-[11px] text-emerald-300 break-all bg-slate-900/80 border border-slate-700 rounded-lg px-2.5 py-1.5">${escapeHtml(filename)}</div>
+            <div class="text-[11px] text-slate-400">เลือกวิธีบันทึกหรือเปิดไฟล์บนมือถือ / แท็บเล็ตด้านล่าง (รองรับ Android &amp; iOS):</div>
+            <div class="flex flex-col gap-2 pt-1">
+              ${canShareFile ? `
+                <button type="button" onclick="shareGeneratedPdfFile()" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-lg">
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                  <span>บันทึกเข้าเครื่อง / แชร์ไฟล์ PDF (แนะนำ iOS &amp; Android)</span>
+                </button>
+              ` : ''}
+              <button type="button" onclick="triggerDirectPdfDownload()" class="w-full py-3 px-4 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow">
+                <i class="fa-solid fa-file-arrow-down"></i>
+                <span>ดาวน์โหลดไฟล์ PDF ลงเครื่อง</span>
+              </button>
+              <button type="button" onclick="openGeneratedPdfInNewTab()" class="w-full py-3 px-4 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow">
+                <i class="fa-solid fa-eye"></i>
+                <span>เปิดดูไฟล์ PDF ในหน้าต่างใหม่</span>
+              </button>
+            </div>
+          </div>
+        `,
+        icon: 'success',
+        background: '#0f172a',
+        color: '#f1f5f9',
+        width: 'min(94vw, 440px)',
+        confirmButtonText: 'ปิดหน้าต่าง',
+        confirmButtonColor: '#475569'
+      });
+    }
+
+    // DOWNLOAD RECEIPT PDF DIRECTLY TO DEVICE (PC + Android + iOS)
     async function downloadReceiptPDF() {
       const element = document.getElementById('print-area');
       if (!element) return;
@@ -5215,18 +5665,13 @@ ${itemsListText}
       });
 
       try {
-        const saleCode = document.getElementById('rec-top-id')?.textContent || 'Receipt';
-        const filename = `ใบเสร็จ_ธนาคารขยะ_${saleCode}.pdf`;
+        const saleCode = (document.getElementById('rec-top-id')?.textContent || 'Receipt').trim();
+        const filename = `Receipt_RecycleBank_${saleCode}.pdf`;
         await renderElementToA4PDF(element, filename);
-        Swal.fire({
-          title: 'ดาวน์โหลดสำเร็จ!',
-          text: `ดาวน์โหลดไฟล์ PDF (${filename}) เรียบร้อยแล้ว`,
-          icon: 'success',
-          confirmButtonColor: '#10b981'
-        });
+        showPdfReadyDialog(filename);
       } catch (err) {
         console.error('Error generating PDF:', err);
-        Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถสร้างไฟล์ PDF ได้: ' + err.message, 'error');
+        Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถสร้างไฟล์ PDF ได้: ' + (err.message || String(err)), 'error');
       }
     }
 
@@ -5303,15 +5748,9 @@ ${itemsListText}
       try {
         const year = document.getElementById('monthly-rec-year')?.value || getThailandNowParts().yearBE;
         const month = document.getElementById('monthly-rec-month')?.value || getThailandNowParts().month;
-        const filename = `ใบเสร็จสรุปเดือน_${month}_${year}.pdf`;
+        const filename = `Monthly_Receipt_${year}_M${String(month).padStart(2, '0')}.pdf`;
         await renderElementToA4PDF(element, filename);
-
-        Swal.fire({
-          title: 'ดาวน์โหลดสำเร็จ!',
-          text: `ดาวน์โหลดไฟล์ PDF (${filename}) เรียบร้อยแล้ว`,
-          icon: 'success',
-          confirmButtonColor: '#10b981'
-        });
+        showPdfReadyDialog(filename);
       } catch (err) {
         console.error('Error generating Monthly PDF:', err);
         Swal.fire('เกิดข้อผิดพลาด', 'ไม่สามารถสร้างไฟล์ PDF ได้: ' + (err.message || String(err)), 'error');
@@ -7407,10 +7846,12 @@ ${itemsListText}
 
       try {
         const p = getThailandNowParts();
-        const filename = `Sales_Summary_Report_${p.ymdCE}.pdf`;
+        const reportType = document.getElementById('sum-report-type')?.value || 'report';
+        const filename = `Sales_Summary_${reportType}_${p.ymdCE}.pdf`;
         await renderElementToA4PDF(element, filename);
-        Swal.fire('ดาวน์โหลดสำเร็จ!', `บันทึกไฟล์ ${filename} เรียบร้อยแล้ว`, 'success');
+        showPdfReadyDialog(filename);
       } catch (err) {
+        console.error('Error generating General Report PDF:', err);
         Swal.fire('เกิดข้อผิดพลาด', err.message || String(err), 'error');
       }
     }
