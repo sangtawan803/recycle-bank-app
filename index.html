@@ -1127,14 +1127,18 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">ปี พ.ศ.</label>
-                <select id="sell-year" class="w-full bg-[#070d1e] border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200"></select>
+                <div class="flex items-center h-7 mb-1.5">
+                  <label for="sell-year" class="text-xs font-semibold text-slate-300">ปี พ.ศ.</label>
+                </div>
+                <select id="sell-year" class="w-full h-11 bg-[#0b1329] border border-slate-700 rounded-xl px-3 text-sm font-bold text-slate-100 cursor-pointer outline-none focus:border-emerald-400 transition"></select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">เดือน</label>
-                <select id="sell-month" class="w-full bg-[#070d1e] border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+                <div class="flex items-center h-7 mb-1.5">
+                  <label for="sell-month" class="text-xs font-semibold text-slate-300">เดือน</label>
+                </div>
+                <select id="sell-month" class="w-full h-11 bg-[#0b1329] border border-slate-700 rounded-xl px-3 text-sm font-bold text-slate-100 cursor-pointer outline-none focus:border-emerald-400 transition">
                   <option value="ม.ค.">ม.ค.</option><option value="ก.พ.">ก.พ.</option><option value="มี.ค.">มี.ค.</option>
                   <option value="เม.ย.">เม.ย.</option><option value="พ.ค.">พ.ค.</option><option value="มิ.ย.">มิ.ย.</option>
                   <option value="ก.ค.">ก.ค.</option><option value="ส.ค." selected>ส.ค.</option><option value="ก.ย.">ก.ย.</option>
@@ -1142,8 +1146,10 @@
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">ครั้งที่ (รอบการขาย)</label>
-                <select id="sell-round" class="w-full bg-[#070d1e] border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200">
+                <div class="flex items-center h-7 mb-1.5">
+                  <label for="sell-round" class="text-xs font-semibold text-slate-300">ครั้งที่ (รอบการขาย)</label>
+                </div>
+                <select id="sell-round" class="w-full h-11 bg-[#0b1329] border border-slate-700 rounded-xl px-3 text-sm font-bold text-slate-100 cursor-pointer outline-none focus:border-emerald-400 transition">
                   <option value="1">1</option><option value="2">2</option><option value="3">3</option>
                   <option value="4">4</option><option value="5">5</option>
                 </select>
@@ -1153,29 +1159,29 @@
             <div id="sell-dept-combobox" class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- Department Selector (Native Scrollable Select + On-Demand Toggleable Search Drawer) -->
               <div>
-                <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center justify-between gap-2 h-7 mb-1.5">
                   <label for="sell-department" class="text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
                     <span>หน่วยงานขาย</span>
                     <span id="sell-dept-count-badge" class="px-1.5 py-0.5 rounded-full bg-slate-800 text-emerald-400 text-[10px] font-mono">0</span>
                   </label>
                   <div class="flex items-center space-x-2">
-                    <button type="button" id="btn-toggle-dept-search" onclick="toggleSellDeptDropdown()" class="px-2.5 py-0.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center space-x-1 cursor-pointer transition" title="เปิด/ปิดช่องค้นหาหน่วยงานขาย">
+                    <button type="button" id="btn-toggle-dept-search" onclick="toggleSellDeptDropdown()" class="h-7 px-2.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center space-x-1 cursor-pointer transition" title="เปิด/ปิดช่องค้นหาหน่วยงานขาย">
                       <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
                       <span id="btn-toggle-dept-search-label">ค้นหา</span>
                     </button>
-                    <button type="button" onclick="promptAddDepartment()" class="text-xs font-semibold text-emerald-400 hover:underline cursor-pointer">+ เพิ่ม</button>
+                    <button type="button" onclick="promptAddDepartment()" class="h-7 px-1 text-xs font-semibold text-emerald-400 hover:underline flex items-center cursor-pointer">+ เพิ่ม</button>
                   </div>
                 </div>
-                <select id="sell-department" onchange="syncDeptSearchInputFromSelect()" class="w-full bg-[#0b1329] border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-100 cursor-pointer outline-none focus:border-emerald-400 transition"></select>
+                <select id="sell-department" onchange="syncDeptSearchInputFromSelect()" class="w-full h-11 bg-[#0b1329] border border-slate-700 rounded-xl px-3 text-sm font-bold text-slate-100 cursor-pointer outline-none focus:border-emerald-400 transition"></select>
               </div>
 
               <!-- Store Selector -->
               <div>
-                <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center justify-between gap-2 h-7 mb-1.5">
                   <label for="sell-store" class="text-xs font-semibold text-slate-300">ร้านค้ารับซื้อ</label>
-                  <button type="button" onclick="promptAddStore()" class="text-xs font-semibold text-emerald-400 hover:underline cursor-pointer">+ เพิ่ม</button>
+                  <button type="button" onclick="promptAddStore()" class="h-7 px-1 text-xs font-semibold text-emerald-400 hover:underline flex items-center cursor-pointer">+ เพิ่ม</button>
                 </div>
-                <select id="sell-store" class="w-full bg-[#0b1329] border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-100 cursor-pointer outline-none focus:border-cyan-400 transition"></select>
+                <select id="sell-store" class="w-full h-11 bg-[#0b1329] border border-slate-700 rounded-xl px-3 text-sm font-bold text-slate-100 cursor-pointer outline-none focus:border-cyan-400 transition"></select>
               </div>
 
               <!-- On-Demand Hidden Search Drawer for Department (Separated Input + Max 3 Rows + 150-200% Font + Keyboard-Safe) -->
@@ -1205,34 +1211,42 @@
               </div>
             </div>
 
-            <!-- Waste Type (Native Scrollable Select + On-Demand Toggleable Search Drawer) + Price + Weight -->
-            <div id="cart-waste-combobox" class="bg-[#070d1e] p-3.5 rounded-xl border border-slate-800 space-y-3">
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                <div class="sm:col-span-6">
-                  <div class="flex items-center justify-between gap-2 mb-1">
-                    <label for="cart-waste-type" class="text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
-                      <span>ประเภทขยะ</span>
-                      <span id="cart-waste-count-badge" class="px-1.5 py-0.5 rounded-full bg-slate-800 text-amber-400 text-[10px] font-mono">0</span>
-                    </label>
-                    <button type="button" id="btn-toggle-waste-search" onclick="toggleCartWasteDropdown()" class="px-2.5 py-0.5 rounded-lg bg-amber-950/80 hover:bg-amber-900 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center space-x-1 cursor-pointer transition" title="เปิด/ปิดช่องค้นหาประเภทขยะ">
+            <!-- Waste Type (Native Scrollable Select + On-Demand Toggleable Search Drawer + Add Button) + Price + Weight — Aligned 1:1 with Row 2 -->
+            <div id="cart-waste-combobox" class="pt-4 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 h-7 mb-1.5">
+                  <label for="cart-waste-type" class="text-xs font-semibold text-slate-300 flex items-center space-x-1.5">
+                    <span>ประเภทขยะ</span>
+                    <span id="cart-waste-count-badge" class="px-1.5 py-0.5 rounded-full bg-slate-800 text-amber-400 text-[10px] font-mono">0</span>
+                  </label>
+                  <div class="flex items-center space-x-2">
+                    <button type="button" id="btn-toggle-waste-search" onclick="toggleCartWasteDropdown()" class="h-7 px-2.5 rounded-lg bg-amber-950/80 hover:bg-amber-900 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center space-x-1 cursor-pointer transition" title="เปิด/ปิดช่องค้นหาประเภทขยะ">
                       <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
                       <span id="btn-toggle-waste-search-label">ค้นหา</span>
                     </button>
+                    <button type="button" onclick="promptAddWasteType()" class="h-7 px-1 text-xs font-semibold text-emerald-400 hover:underline flex items-center cursor-pointer">+ เพิ่ม</button>
                   </div>
-                  <select id="cart-waste-type" onchange="onWasteTypeSelected()" class="w-full bg-[#0b1329] border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-100 cursor-pointer outline-none focus:border-amber-400 transition"></select>
                 </div>
-                <div class="sm:col-span-3">
-                  <label class="block text-xs font-semibold text-slate-400 mb-1">ราคา/กิโลกรัม</label>
-                  <input type="number" id="cart-price-kg" step="0.01" inputmode="decimal" readonly placeholder="0.00" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-emerald-400 font-bold">
+                <select id="cart-waste-type" onchange="onWasteTypeSelected()" class="w-full h-11 bg-[#0b1329] border border-slate-700 rounded-xl px-3 text-sm font-bold text-slate-100 cursor-pointer outline-none focus:border-amber-400 transition"></select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex items-center h-7 mb-1.5">
+                    <label for="cart-price-kg" class="text-xs font-semibold text-slate-300">ราคา/กิโลกรัม</label>
+                  </div>
+                  <input type="number" id="cart-price-kg" step="0.01" inputmode="decimal" readonly placeholder="0.00" class="w-full h-11 bg-slate-900 border border-slate-800 rounded-xl px-3 text-sm font-bold text-emerald-400 outline-none">
                 </div>
-                <div class="sm:col-span-3">
-                  <label class="block text-xs font-semibold text-slate-400 mb-1">น้ำหนัก (กก.)</label>
-                  <input type="number" id="cart-weight" step="0.01" min="0" inputmode="decimal" onkeydown="if(event.key==='Enter'){event.preventDefault();addItemToCart();}" placeholder="ระบุน้ำหนัก..." class="w-full bg-[#0b1329] border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-sm text-white font-bold outline-none transition">
+                <div>
+                  <div class="flex items-center h-7 mb-1.5">
+                    <label for="cart-weight" class="text-xs font-semibold text-slate-300">น้ำหนัก (กก.)</label>
+                  </div>
+                  <input type="number" id="cart-weight" step="0.01" min="0" inputmode="decimal" onkeydown="if(event.key==='Enter'){event.preventDefault();addItemToCart();}" placeholder="ระบุน้ำหนัก..." class="w-full h-11 bg-[#0b1329] border border-slate-700 focus:border-emerald-400 rounded-xl px-3 text-sm font-bold text-white placeholder-slate-400 outline-none transition">
                 </div>
               </div>
 
               <!-- On-Demand Hidden Search Drawer for Waste Type (Separated Input + Max 3 Rows + 150-200% Font + Keyboard-Safe) -->
-              <div id="cart-waste-dropdown-panel" class="hidden combo-anchor bg-[#050a18] border-2 border-amber-500/60 rounded-xl p-3 shadow-2xl space-y-2.5">
+              <div id="cart-waste-dropdown-panel" class="hidden md:col-span-2 combo-anchor bg-[#050a18] border-2 border-amber-500/60 rounded-xl p-3 shadow-2xl space-y-2.5">
                 <div class="flex items-center justify-between gap-2 text-xs text-amber-300 font-semibold">
                   <div class="flex items-center space-x-2 min-w-0">
                     <i class="fa-solid fa-magnifying-glass text-amber-400"></i>
@@ -6464,8 +6478,11 @@ ${itemsListText}
       listEl.innerHTML = '';
       if (matches.length === 0) {
         listEl.innerHTML = `
-          <div class="p-4 text-center text-base text-slate-300">
-            ไม่พบประเภทขยะที่ตรงกับ "<span class="text-amber-300 font-bold">${escapeHtml(filterKeyword)}</span>"
+          <div class="p-4 text-center text-base text-slate-300 space-y-2">
+            <div>ไม่พบประเภทขยะที่ตรงกับ "<span class="text-amber-300 font-bold">${escapeHtml(filterKeyword)}</span>"</div>
+            <button type="button" onclick="closeCartWasteDropdown(); promptAddWasteType();" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold cursor-pointer">
+              + เพิ่มประเภทขยะใหม่
+            </button>
           </div>
         `;
         return;
@@ -10322,6 +10339,7 @@ ${itemsListText}
       tbody.appendChild(frag);
     }
 
+    function promptAddWasteType() { openWasteTypeModal(); }
     function openWasteTypeModal() {
       Swal.fire({
         title: 'เพิ่มประเภทขยะใหม่',
@@ -10362,6 +10380,9 @@ ${itemsListText}
           syncToSupabase('waste_types', newWaste);
           renderWasteTypesTable();
           populateSellEntryDropdowns(true);
+          if (activeTabId === 'sell-entry') {
+            selectCartWasteType(newWaste.id, false);
+          }
           Swal.fire('เพิ่มประเภทขยะสำเร็จ', `${newWaste.id} - ${newWaste.name}`, 'success');
         }
       });
