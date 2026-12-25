@@ -1,9 +1,22 @@
 <!DOCTYPE html>
-<html lang="th" class="dark">
+<html lang="th" data-theme="env-portal" data-mode="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1329">
+  <meta name="theme-color" content="#065f46">
+  <script>
+    // Apply saved theme immediately before first paint (zero flash)
+    (function() {
+      try {
+        var t = localStorage.getItem('app_ui_theme') || 'env-portal';
+        var darkIds = { 'midnight-emerald': 1, 'royal-aurora': 1 };
+        var mode = darkIds[t] ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.setAttribute('data-mode', mode);
+        document.documentElement.classList.toggle('dark', mode === 'dark');
+      } catch (e) {}
+    })();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="mobile-web-app-capable" content="yes">
@@ -55,26 +68,832 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <style>
+    /* =========================================================================
+       === MULTI-THEME PORTAL DESIGN SYSTEM (6 CURATED LIGHT & DARK THEMES) ===
+       ========================================================================= */
+    :root,
+    html[data-theme="env-portal"] {
+      --canvas-bg: linear-gradient(180deg, #dde9f2 0%, #edf3f8 100%);
+      --canvas-solid: #e2ecf4;
+      --surface-bg: #ffffff;
+      --surface-2-bg: #f1f5f9;
+      --surface-hover: #eff6ff;
+      --header-bg: rgba(255, 255, 255, 0.97);
+      --border-color: #cbd5e1;
+      --border-strong: #94a3b8;
+      --card-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.13), 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+      --text-main: #0f172a;
+      --text-sub: #1e293b;
+      --text-muted: #475569;
+      --sidebar-bg: linear-gradient(180deg, #042f2e 0%, #071f33 52%, #091529 100%);
+      --sidebar-border: rgba(45, 212, 191, 0.18);
+      --sidebar-card-bg: rgba(255, 255, 255, 0.08);
+      --sidebar-text: #ffffff;
+      --sidebar-muted: #cbd5e1;
+      --sidebar-section: #5eead4;
+      --sidebar-active-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(6, 182, 212, 0.3));
+      --sidebar-active-border: #34d399;
+      --hero-gradient: linear-gradient(125deg, #064e3b 0%, #0f766e 52%, #1d4ed8 100%);
+      --accent-primary: #047857;
+      --accent-soft: #d1fae5;
+      --accent-border: #10b981;
+      --scroll-track: #dbe4ee;
+      --scroll-thumb: #64748b;
+    }
+
+    html[data-theme="ocean-sky"] {
+      --canvas-bg: linear-gradient(180deg, #d8ebff 0%, #edf6ff 100%);
+      --canvas-solid: #dfeeff;
+      --surface-bg: #ffffff;
+      --surface-2-bg: #eff6ff;
+      --surface-hover: #e0f2fe;
+      --header-bg: rgba(255, 255, 255, 0.97);
+      --border-color: #bfdbfe;
+      --border-strong: #60a5fa;
+      --card-shadow: 0 10px 28px -8px rgba(30, 64, 175, 0.15), 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+      --text-main: #0f172a;
+      --text-sub: #1e3a5f;
+      --text-muted: #334155;
+      --sidebar-bg: linear-gradient(180deg, #0a1d4a 0%, #0d1633 100%);
+      --sidebar-border: rgba(96, 165, 250, 0.22);
+      --sidebar-card-bg: rgba(59, 130, 246, 0.16);
+      --sidebar-text: #ffffff;
+      --sidebar-muted: #cbd5e1;
+      --sidebar-section: #7dd3fc;
+      --sidebar-active-bg: linear-gradient(135deg, rgba(14, 165, 233, 0.42), rgba(59, 130, 246, 0.36));
+      --sidebar-active-border: #38bdf8;
+      --hero-gradient: linear-gradient(125deg, #1e3a8a 0%, #0284c7 55%, #06b6d4 100%);
+      --accent-primary: #0369a1;
+      --accent-soft: #e0f2fe;
+      --accent-border: #0ea5e9;
+      --scroll-track: #dbeafe;
+      --scroll-thumb: #3b82f6;
+    }
+
+    html[data-theme="sunset-bloom"] {
+      --canvas-bg: linear-gradient(180deg, #f3e2f5 0%, #ffedd5 55%, #f5f3ff 100%);
+      --canvas-solid: #f3e5f5;
+      --surface-bg: #ffffff;
+      --surface-2-bg: #fdf4ff;
+      --surface-hover: #fce7f3;
+      --header-bg: rgba(255, 255, 255, 0.97);
+      --border-color: #e9d5ff;
+      --border-strong: #c084fc;
+      --card-shadow: 0 10px 28px -8px rgba(126, 34, 206, 0.16), 0 2px 8px -2px rgba(244, 63, 94, 0.07);
+      --text-main: #1e1b4b;
+      --text-sub: #3b0764;
+      --text-muted: #4b5563;
+      --sidebar-bg: linear-gradient(180deg, #310e4a 0%, #1d103b 55%, #12132d 100%);
+      --sidebar-border: rgba(244, 114, 182, 0.25);
+      --sidebar-card-bg: rgba(236, 72, 153, 0.16);
+      --sidebar-text: #ffffff;
+      --sidebar-muted: #e9d5ff;
+      --sidebar-section: #f9a8d4;
+      --sidebar-active-bg: linear-gradient(135deg, rgba(236, 72, 153, 0.44), rgba(249, 115, 22, 0.36));
+      --sidebar-active-border: #f472b6;
+      --hero-gradient: linear-gradient(125deg, #6d28d9 0%, #db2777 52%, #f97316 100%);
+      --accent-primary: #be185d;
+      --accent-soft: #fce7f3;
+      --accent-border: #ec4899;
+      --scroll-track: #f3e8ff;
+      --scroll-thumb: #a855f7;
+    }
+
+    html[data-theme="mint-eco"] {
+      --canvas-bg: linear-gradient(180deg, #d1fae5 0%, #e6fcf5 50%, #f1f5f9 100%);
+      --canvas-solid: #dcfce7;
+      --surface-bg: #ffffff;
+      --surface-2-bg: #f0fdf4;
+      --surface-hover: #dcfce7;
+      --header-bg: rgba(255, 255, 255, 0.97);
+      --border-color: #a7f3d0;
+      --border-strong: #34d399;
+      --card-shadow: 0 10px 28px -8px rgba(5, 150, 105, 0.16), 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+      --text-main: #064e3b;
+      --text-sub: #0f172a;
+      --text-muted: #334155;
+      --sidebar-bg: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+      --sidebar-border: #a7f3d0;
+      --sidebar-card-bg: #dcfce7;
+      --sidebar-text: #064e3b;
+      --sidebar-muted: #1e293b;
+      --sidebar-section: #047857;
+      --sidebar-active-bg: linear-gradient(135deg, #059669, #0d9488);
+      --sidebar-active-border: #047857;
+      --hero-gradient: linear-gradient(125deg, #047857 0%, #10b981 52%, #0d9488 100%);
+      --accent-primary: #047857;
+      --accent-soft: #d1fae5;
+      --accent-border: #10b981;
+      --scroll-track: #d1fae5;
+      --scroll-thumb: #10b981;
+    }
+
+    html[data-theme="midnight-emerald"] {
+      --canvas-bg: radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.09), transparent 42%), #070d1e;
+      --canvas-solid: #070d1e;
+      --surface-bg: #0f172a;
+      --surface-2-bg: #0b1329;
+      --surface-hover: #16213c;
+      --header-bg: rgba(11, 19, 41, 0.92);
+      --border-color: #1e293b;
+      --border-strong: #334155;
+      --card-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.5);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --sidebar-bg: linear-gradient(180deg, #0b1329 0%, #070d1e 100%);
+      --sidebar-border: rgba(30, 41, 59, 0.9);
+      --sidebar-card-bg: rgba(15, 23, 42, 0.9);
+      --sidebar-text: #f1f5f9;
+      --sidebar-muted: #94a3b8;
+      --sidebar-active-bg: linear-gradient(135deg, #059669, #0d9488);
+      --sidebar-active-border: rgba(52, 211, 153, 0.55);
+      --hero-gradient: linear-gradient(125deg, #065f46 0%, #0e7490 55%, #1d4ed8 100%);
+      --accent-primary: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --accent-border: rgba(16, 185, 129, 0.45);
+      --scroll-track: #0b1329;
+      --scroll-thumb: #1e293b;
+    }
+
+    html[data-theme="royal-aurora"] {
+      --canvas-bg: radial-gradient(circle at 85% 5%, rgba(168, 85, 247, 0.15), transparent 40%), radial-gradient(circle at 10% 15%, rgba(6, 182, 212, 0.12), transparent 42%), #08071a;
+      --canvas-solid: #08071a;
+      --surface-bg: #13102b;
+      --surface-2-bg: #0c0920;
+      --surface-hover: #1c1740;
+      --header-bg: rgba(15, 11, 36, 0.92);
+      --border-color: #27204d;
+      --border-strong: #3b3170;
+      --card-shadow: 0 12px 32px -8px rgba(7, 4, 24, 0.65);
+      --text-main: #f8fafc;
+      --text-sub: #ddd6fe;
+      --text-muted: #a5b4fc;
+      --sidebar-bg: linear-gradient(180deg, #161036 0%, #0b0820 100%);
+      --sidebar-border: rgba(139, 92, 246, 0.24);
+      --sidebar-card-bg: rgba(139, 92, 246, 0.12);
+      --sidebar-text: #f5f3ff;
+      --sidebar-muted: #a5b4fc;
+      --sidebar-active-bg: linear-gradient(135deg, #7c3aed, #2563eb);
+      --sidebar-active-border: rgba(167, 139, 250, 0.7);
+      --hero-gradient: linear-gradient(125deg, #4c1d95 0%, #2563eb 52%, #0891b2 100%);
+      --accent-primary: #a855f7;
+      --accent-soft: rgba(168, 85, 247, 0.18);
+      --accent-border: rgba(168, 85, 247, 0.5);
+      --scroll-track: #0f0b24;
+      --scroll-thumb: #3b3170;
+    }
+
     body {
       font-family: 'Kanit', sans-serif;
-      background-color: #070d1e;
-      color: #f1f5f9;
+      background: var(--canvas-bg) !important;
+      background-attachment: fixed;
+      color: var(--text-main);
+      transition: background 0.25s ease, color 0.2s ease;
     }
 
     /* Custom Scrollbars */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--scroll-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { opacity: 0.85; }
+
+    /* Sidebar Styling Across All Themes */
+    #sidebar {
+      background: var(--sidebar-bg) !important;
+      border-right-color: var(--sidebar-border) !important;
     }
-    ::-webkit-scrollbar-track {
-      background: #0b1329;
+    #sidebar .nav-link {
+      border: 1px solid transparent;
+      color: var(--sidebar-muted) !important;
+      font-weight: 600;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 4px;
+    #sidebar .sidebar-section-label {
+      color: var(--sidebar-section, #94a3b8) !important;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #334155;
+    #sidebar .nav-link:hover {
+      background: var(--sidebar-card-bg) !important;
+      color: var(--sidebar-text) !important;
+    }
+    #sidebar .nav-link.nav-active {
+      background: var(--sidebar-active-bg) !important;
+      border-color: var(--sidebar-active-border) !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      box-shadow: 0 4px 16px -3px rgba(0, 0, 0, 0.35), inset 3px 0 0 var(--sidebar-active-border);
+    }
+    #sidebar .sidebar-icon-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 0.55rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff !important;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px -2px rgba(0, 0, 0, 0.35);
+      font-size: 0.78rem;
+    }
+
+    /* Full-Light Mint Sidebar Overrides */
+    html[data-theme="mint-eco"] #sidebar {
+      box-shadow: 4px 0 24px -8px rgba(5, 150, 105, 0.12);
+    }
+    html[data-theme="mint-eco"] #sidebar h1,
+    html[data-theme="mint-eco"] #sidebar #current-user-fullname {
+      color: #064e3b !important;
+    }
+    html[data-theme="mint-eco"] #sidebar .sidebar-profile-box,
+    html[data-theme="mint-eco"] #sidebar #sidebar-line-qr-card > div,
+    html[data-theme="mint-eco"] #sidebar .sidebar-bottom-btn {
+      background: #ecfdf5 !important;
+      border-color: #a7f3d0 !important;
+      color: #065f46 !important;
+    }
+    html[data-theme="mint-eco"] #sidebar .nav-link:not(.nav-active) {
+      color: #334155 !important;
+    }
+    html[data-theme="mint-eco"] #sidebar .nav-link:not(.nav-active):hover {
+      background: #dcfce7 !important;
+      color: #065f46 !important;
+    }
+    html[data-theme="mint-eco"] #sidebar .sidebar-section-label {
+      color: #059669 !important;
+    }
+    html[data-theme="mint-eco"] #sidebar .border-slate-800\/60,
+    html[data-theme="mint-eco"] #sidebar .border-slate-800\/70,
+    html[data-theme="mint-eco"] #sidebar .border-slate-800\/80 {
+      border-color: #d1fae5 !important;
+    }
+
+    /* Top Header & Mobile Bottom Bar */
+    #app-header {
+      background: var(--header-bg) !important;
+      border-bottom-color: var(--border-color) !important;
+      box-shadow: 0 2px 14px -4px rgba(15, 23, 42, 0.08);
+    }
+    #mobile-nav-bar {
+      background: var(--header-bg) !important;
+      border-top-color: var(--border-color) !important;
+    }
+
+    /* Portal Hero Banner (Matching Reference Image) */
+    .portal-hero {
+      background: var(--hero-gradient) !important;
+      color: #ffffff !important;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 14px 34px -10px rgba(6, 78, 59, 0.42);
+    }
+    .portal-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(255,255,255,0.16), transparent 45%),
+                  radial-gradient(circle at 12% 90%, rgba(52,211,153,0.18), transparent 45%);
+      pointer-events: none;
+    }
+    .portal-hero * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Portal Vibrant KPI Cards & Quick-Access System Cards (Top Colored Strip + Glow Icon) */
+    .portal-kpi-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .portal-kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3.5px;
+      background: var(--strip-grad, linear-gradient(90deg, #10b981, #06b6d4));
+    }
+    .portal-kpi-card:hover {
+      transform: translateY(-2px);
+    }
+    .portal-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff !important;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px -4px var(--badge-glow, rgba(16, 185, 129, 0.45));
+      font-size: 1.1rem;
+    }
+    .portal-module-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1.15rem;
+      padding: 1rem 1.05rem;
+      background: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .portal-module-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--strip-grad, linear-gradient(90deg, #0ea5e9, #3b82f6));
+    }
+    .portal-module-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.18);
+    }
+    .portal-cta-btn {
+      width: 100%;
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.75rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #ffffff !important;
+      background: var(--strip-grad, linear-gradient(135deg, #0ea5e9, #2563eb));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.22);
+    }
+    .portal-cta-btn:hover { filter: brightness(1.08); }
+    .portal-cta-btn:active { transform: scale(0.97); }
+
+    /* Dark Theme Palette Surface Upgrade (Midnight Emerald & Royal Aurora) */
+    html[data-theme="royal-aurora"] main .bg-\[\#0f172a\],
+    html[data-theme="royal-aurora"] .theme-modal-card {
+      background-color: #13102b !important;
+      border-color: #2a2252 !important;
+      box-shadow: var(--card-shadow);
+    }
+    html[data-theme="royal-aurora"] main .bg-\[\#0b1329\],
+    html[data-theme="royal-aurora"] main .bg-\[\#070d1e\],
+    html[data-theme="royal-aurora"] main .bg-\[\#050a18\] {
+      background-color: #0c0920 !important;
+      border-color: #2e255c !important;
+    }
+
+    /* =========================================================================
+       === HIGH-CONTRAST LIGHT PORTAL MODE OVERRIDES (CLEAN & READABLE)      ===
+       ========================================================================= */
+    html[data-mode="light"] main .bg-\[\#0f172a\],
+    html[data-mode="light"] .theme-modal-card {
+      background-color: var(--surface-bg) !important;
+      border-color: var(--border-color) !important;
+      box-shadow: var(--card-shadow) !important;
+    }
+    html[data-mode="light"] main .bg-\[\#0b1329\],
+    html[data-mode="light"] main .bg-\[\#0b1329\]\/90,
+    html[data-mode="light"] main .bg-\[\#0b1329\]\/80,
+    html[data-mode="light"] main .bg-\[\#070d1e\],
+    html[data-mode="light"] main .bg-\[\#070d1e\]\/90,
+    html[data-mode="light"] main .bg-\[\#050a18\],
+    html[data-mode="light"] main .bg-slate-900,
+    html[data-mode="light"] main .bg-slate-900\/60,
+    html[data-mode="light"] main .bg-slate-900\/90,
+    html[data-mode="light"] main .bg-slate-950\/50,
+    html[data-mode="light"] .theme-modal-card .bg-\[\#0b1329\],
+    html[data-mode="light"] .theme-modal-card .bg-\[\#070d1e\],
+    html[data-mode="light"] .theme-modal-card .bg-slate-900,
+    html[data-mode="light"] #auth-modal .bg-\[\#070d1e\] {
+      background-color: var(--surface-2-bg) !important;
+      border-color: var(--border-strong) !important;
+    }
+    html[data-mode="light"] #auth-modal {
+      background: var(--canvas-bg) !important;
+    }
+    html[data-mode="light"] #auth-modal > div {
+      background-color: #ffffff !important;
+      border-color: var(--border-color) !important;
+      box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.16) !important;
+    }
+    html[data-mode="light"] main .bg-slate-800,
+    html[data-mode="light"] main .bg-slate-800\/60,
+    html[data-mode="light"] main .bg-slate-800\/80,
+    html[data-mode="light"] #app-header .bg-slate-800,
+    html[data-mode="light"] .theme-modal-card .bg-slate-800 {
+      background-color: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-mode="light"] main .border-slate-800,
+    html[data-mode="light"] main .border-slate-800\/80,
+    html[data-mode="light"] main .border-slate-800\/60,
+    html[data-mode="light"] main .border-slate-700,
+    html[data-mode="light"] main .border-slate-700\/80,
+    html[data-mode="light"] .theme-modal-card .border-slate-800,
+    html[data-mode="light"] .theme-modal-card .border-slate-700 {
+      border-color: var(--border-color) !important;
+    }
+    html[data-mode="light"] main .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+    html[data-mode="light"] main .divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]) {
+      border-color: var(--border-color) !important;
+    }
+    html[data-mode="light"] main tbody tr:hover {
+      background-color: var(--surface-hover) !important;
+    }
+
+    /* Light Mode Text Hierarchy (Excludes Hero Banner, Solid Colored Buttons & Badges) */
+    html[data-mode="light"] main .text-white,
+    html[data-mode="light"] main .text-slate-100,
+    html[data-mode="light"] main .text-slate-200,
+    html[data-mode="light"] #app-header .text-white,
+    html[data-mode="light"] #app-header .text-slate-100,
+    html[data-mode="light"] #app-header .text-slate-200,
+    html[data-mode="light"] .theme-modal-card .text-white,
+    html[data-mode="light"] .theme-modal-card .text-slate-100,
+    html[data-mode="light"] .theme-modal-card .text-slate-200,
+    html[data-mode="light"] #auth-modal .text-white,
+    html[data-mode="light"] #auth-modal .text-slate-200 {
+      color: var(--text-main) !important;
+    }
+    html[data-mode="light"] main .text-slate-300,
+    html[data-mode="light"] #app-header .text-slate-300,
+    html[data-mode="light"] #mobile-nav-bar .text-slate-300,
+    html[data-mode="light"] .theme-modal-card .text-slate-300,
+    html[data-mode="light"] #auth-modal .text-slate-300 {
+      color: var(--text-sub) !important;
+    }
+    html[data-mode="light"] main .text-slate-400,
+    html[data-mode="light"] main .text-slate-500,
+    html[data-mode="light"] #app-header .text-slate-400,
+    html[data-mode="light"] #mobile-nav-bar .text-slate-400,
+    html[data-mode="light"] .theme-modal-card .text-slate-400,
+    html[data-mode="light"] #auth-modal .text-slate-400 {
+      color: var(--text-muted) !important;
+    }
+
+    /* Light Mode Jewel-Tone Accent Text for Razor-Sharp Readability on White */
+    html[data-mode="light"] main .text-emerald-300,
+    html[data-mode="light"] main .text-emerald-400,
+    html[data-mode="light"] #app-header .text-emerald-400,
+    html[data-mode="light"] #mobile-nav-bar .text-emerald-300,
+    html[data-mode="light"] .theme-modal-card .text-emerald-300,
+    html[data-mode="light"] .theme-modal-card .text-emerald-400 { color: #059669 !important; }
+    html[data-mode="light"] main .text-teal-300,
+    html[data-mode="light"] main .text-teal-400 { color: #0f766e !important; }
+    html[data-mode="light"] main .text-cyan-300,
+    html[data-mode="light"] main .text-cyan-400,
+    html[data-mode="light"] .theme-modal-card .text-cyan-300,
+    html[data-mode="light"] .theme-modal-card .text-cyan-400 { color: #0891b2 !important; }
+    html[data-mode="light"] main .text-blue-300,
+    html[data-mode="light"] main .text-blue-400 { color: #2563eb !important; }
+    html[data-mode="light"] main .text-purple-300,
+    html[data-mode="light"] main .text-purple-400 { color: #7c3aed !important; }
+    html[data-mode="light"] main .text-amber-200,
+    html[data-mode="light"] main .text-amber-300,
+    html[data-mode="light"] main .text-amber-400 { color: #b45309 !important; }
+    html[data-mode="light"] main .text-rose-300,
+    html[data-mode="light"] main .text-rose-400,
+    html[data-mode="light"] #app-header .text-rose-300,
+    html[data-mode="light"] #app-header .text-rose-400 { color: #e11d48 !important; }
+    html[data-mode="light"] main .text-lime-300,
+    html[data-mode="light"] main .text-lime-400 { color: #4d7c0f !important; }
+    html[data-mode="light"] main .text-sky-300,
+    html[data-mode="light"] main .text-sky-400 { color: #0284c7 !important; }
+
+    /* Light Mode Soft Tinted Containers (Emerald/Amber/Rose/Cyan Badges & Banners) */
+    html[data-mode="light"] main .bg-emerald-950\/80,
+    html[data-mode="light"] main .bg-emerald-950\/70,
+    html[data-mode="light"] main .bg-emerald-950\/60,
+    html[data-mode="light"] .theme-modal-card .bg-emerald-950\/75,
+    html[data-mode="light"] .theme-modal-card .bg-emerald-950\/70 {
+      background-color: #ecfdf5 !important;
+      border-color: #6ee7b7 !important;
+    }
+    html[data-mode="light"] main .bg-amber-950\/80,
+    html[data-mode="light"] main .bg-amber-950\/70 {
+      background-color: #fffbeb !important;
+      border-color: #fcd34d !important;
+    }
+    html[data-mode="light"] main .bg-rose-950\/70,
+    html[data-mode="light"] main .bg-rose-950\/60,
+    html[data-mode="light"] main .bg-rose-950\/30,
+    html[data-mode="light"] #app-header .bg-rose-950\/70 {
+      background-color: #fff1f2 !important;
+      border-color: #fda4af !important;
+    }
+    html[data-mode="light"] main .bg-cyan-950\/70 {
+      background-color: #ecfeff !important;
+      border-color: #67e8f9 !important;
+    }
+
+    /* Light Mode Carbon Credit Section */
+    html[data-mode="light"] #dash-section-carbon {
+      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 50%, #f0fdfa 100%) !important;
+      border-color: #a7f3d0 !important;
+      box-shadow: var(--card-shadow) !important;
+    }
+    html[data-mode="light"] #dash-section-carbon .bg-emerald-900\/60 {
+      background-color: #d1fae5 !important;
+      border-color: #6ee7b7 !important;
+    }
+    html[data-mode="light"] #dash-section-carbon .bg-gradient-to-r.bg-clip-text {
+      background-image: linear-gradient(90deg, #047857, #0f766e) !important;
+    }
+
+    /* Light Mode Crisp Header Pills (Fixes Muddy Dark Boxes in Top Header) */
+    html[data-mode="light"] #header-live-clock-wrap {
+      background: linear-gradient(135deg, #ecfdf5, #f0f9ff) !important;
+      border: 1.5px solid #6ee7b7 !important;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.08);
+    }
+    html[data-mode="light"] #header-live-date {
+      color: #065f46 !important;
+      font-weight: 600;
+    }
+    html[data-mode="light"] #header-live-time {
+      color: #0f172a !important;
+    }
+    html[data-mode="light"] #btn-open-theme-picker,
+    html[data-mode="light"] #btn-open-theme-picker * {
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] #btn-open-theme-picker {
+      background: linear-gradient(135deg, #059669 0%, #0284c7 55%, #4f46e5 100%) !important;
+      box-shadow: 0 4px 14px -2px rgba(2, 132, 199, 0.45) !important;
+    }
+    html[data-mode="light"] #btn-quick-dark-toggle {
+      background-color: #eef2ff !important;
+      border: 1.5px solid #a5b4fc !important;
+      color: #3730a3 !important;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.12);
+    }
+    html[data-mode="light"] #btn-quick-dark-toggle:hover {
+      background-color: #e0e7ff !important;
+      border-color: #6366f1 !important;
+    }
+    html[data-mode="light"] #btn-quick-dark-toggle i {
+      color: #3730a3 !important;
+    }
+    html[data-mode="light"] #btn-toggle-sidebar {
+      color: #0f172a !important;
+      background-color: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    html[data-mode="light"] #btn-toggle-sidebar:hover {
+      background-color: #e2e8f0 !important;
+    }
+    html[data-mode="light"] #db-status-badge {
+      background-color: #dcfce7 !important;
+      border: 1.5px solid #34d399 !important;
+      color: #065f46 !important;
+      font-weight: 700;
+    }
+    html[data-mode="light"] #user-role-badge {
+      background-color: #ffe4e6 !important;
+      border: 1px solid #fb7185 !important;
+      color: #be123c !important;
+    }
+
+    /* Preserve White Text on Hero Banner, Solid Buttons, Badges & Gradient Icons */
+    html[data-mode="light"] .portal-hero,
+    html[data-mode="light"] .portal-hero *,
+    html[data-mode="light"] .pill-btn,
+    html[data-mode="light"] .pill-btn *,
+    html[data-mode="light"] .portal-icon-badge,
+    html[data-mode="light"] .portal-icon-badge *,
+    html[data-mode="light"] .portal-cta-btn,
+    html[data-mode="light"] .portal-cta-btn *,
+    html[data-mode="light"] .bg-emerald-500:not(button),
+    html[data-mode="light"] .bg-emerald-500:not(button) *,
+    html[data-mode="light"] button.bg-emerald-600,
+    html[data-mode="light"] button.bg-emerald-600 *,
+    html[data-mode="light"] button.bg-emerald-500,
+    html[data-mode="light"] button.bg-emerald-500 *,
+    html[data-mode="light"] button.bg-cyan-600,
+    html[data-mode="light"] button.bg-cyan-600 *,
+    html[data-mode="light"] button.bg-sky-600,
+    html[data-mode="light"] button.bg-sky-600 *,
+    html[data-mode="light"] button.bg-blue-600,
+    html[data-mode="light"] button.bg-blue-600 *,
+    html[data-mode="light"] button.bg-rose-600,
+    html[data-mode="light"] button.bg-rose-600 *,
+    html[data-mode="light"] button.bg-amber-600,
+    html[data-mode="light"] button.bg-amber-600 *,
+    html[data-mode="light"] button.bg-purple-600,
+    html[data-mode="light"] button.bg-purple-600 *,
+    html[data-mode="light"] button.bg-indigo-600,
+    html[data-mode="light"] button.bg-indigo-600 *,
+    html[data-mode="light"] button.bg-teal-600,
+    html[data-mode="light"] button.bg-teal-600 *,
+    html[data-mode="light"] button.bg-\[\#00cc66\],
+    html[data-mode="light"] button.bg-\[\#00cc66\] *,
+    html[data-mode="light"] .bg-\[\#00cc66\] {
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] #btn-save-line-batch {
+      background: linear-gradient(135deg, #00b900, #059669) !important;
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] #btn-save-line-batch * {
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] .portal-hero .portal-hero-cta {
+      background-color: #ffffff !important;
+      color: #065f46 !important;
+    }
+    html[data-mode="light"] .portal-hero .portal-hero-cta * {
+      color: #065f46 !important;
+    }
+    html[data-mode="light"] #btn-toggle-dept-search {
+      background-color: #d1fae5 !important;
+      border: 1.5px solid #10b981 !important;
+      color: #065f46 !important;
+    }
+    html[data-mode="light"] #btn-toggle-dept-search.bg-emerald-500 {
+      background-color: #059669 !important;
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] #btn-toggle-dept-search.bg-emerald-500 * {
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] #btn-toggle-waste-search {
+      background-color: #fef3c7 !important;
+      border: 1.5px solid #f59e0b !important;
+      color: #92400e !important;
+    }
+    html[data-mode="light"] #btn-toggle-waste-search.bg-amber-400 {
+      background-color: #d97706 !important;
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] #btn-toggle-waste-search.bg-amber-400 * {
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] #btn-upload-slip {
+      background-color: #e0f2fe !important;
+      border: 1.5px solid #38bdf8 !important;
+      color: #0369a1 !important;
+      font-weight: 700;
+    }
+    html[data-mode="light"] #btn-upload-slip * {
+      color: #0369a1 !important;
+    }
+    html[data-mode="light"] #sell-dept-count-badge {
+      background-color: #d1fae5 !important;
+      color: #065f46 !important;
+      border: 1px solid #6ee7b7;
+      font-weight: 800;
+    }
+    html[data-mode="light"] #cart-waste-count-badge {
+      background-color: #fef3c7 !important;
+      color: #92400e !important;
+      border: 1px solid #fcd34d;
+      font-weight: 800;
+    }
+    html[data-mode="light"] #sell-line-count-badge {
+      background-color: #dcfce7 !important;
+      color: #166534 !important;
+      border: 1px solid #86efac;
+      font-weight: 800;
+    }
+
+    /* Crisp High-Contrast Inputs, Selects, Tables & Cards in Light Mode */
+    html[data-mode="light"] main input.bg-\[\#0b1329\],
+    html[data-mode="light"] main select.bg-\[\#0b1329\],
+    html[data-mode="light"] main input.bg-\[\#070d1e\],
+    html[data-mode="light"] main select.bg-\[\#070d1e\],
+    html[data-mode="light"] main input,
+    html[data-mode="light"] main select,
+    html[data-mode="light"] main textarea,
+    html[data-mode="light"] .theme-modal-card input,
+    html[data-mode="light"] .theme-modal-card select,
+    html[data-mode="light"] #auth-modal input,
+    html[data-mode="light"] #auth-modal select {
+      background-color: #ffffff !important;
+      color: #0f172a;
+      border: 1.5px solid #94a3b8 !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    html[data-mode="light"] main input:focus,
+    html[data-mode="light"] main select:focus,
+    html[data-mode="light"] main textarea:focus {
+      border-color: #059669 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18) !important;
+    }
+    html[data-mode="light"] main input[readonly] {
+      background-color: #ecfdf5 !important;
+      border-color: #34d399 !important;
+      color: #065f46 !important;
+      font-weight: 800;
+    }
+    html[data-mode="light"] main input::placeholder,
+    html[data-mode="light"] .theme-modal-card input::placeholder {
+      color: #64748b !important;
+    }
+    html[data-mode="light"] main table {
+      background-color: #ffffff;
+    }
+    html[data-mode="light"] main thead {
+      background: linear-gradient(180deg, #f1f5f9, #e2e8f0) !important;
+      border-bottom: 1.5px solid #cbd5e1;
+    }
+    html[data-mode="light"] main thead th {
+      color: #0f172a !important;
+      font-weight: 800;
+    }
+    html[data-mode="light"] #sell-line-users-list > div,
+    html[data-mode="light"] #line-users-selection-list > div {
+      background-color: #ffffff !important;
+      border: 1.5px solid #cbd5e1 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    html[data-mode="light"] #sell-line-users-list > div:hover,
+    html[data-mode="light"] #line-users-selection-list > div:hover {
+      border-color: #10b981 !important;
+      background-color: #f0fdf4 !important;
+    }
+    html[data-mode="light"] #sell-line-users-list > div.border-emerald-500,
+    html[data-mode="light"] #line-users-selection-list > div.border-emerald-400 {
+      background-color: #ecfdf5 !important;
+      border: 2px solid #059669 !important;
+    }
+    html[data-mode="light"] #sell-line-users-list .bg-emerald-500\/20,
+    html[data-mode="light"] #line-users-selection-list .bg-emerald-500\/20 {
+      background-color: #10b981 !important;
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] #sell-line-users-list .bg-emerald-500\/20 i,
+    html[data-mode="light"] #line-users-selection-list .bg-emerald-500\/20 i {
+      color: #ffffff !important;
+    }
+    html[data-mode="light"] .combo-option-item .bg-slate-950\/80 {
+      background-color: #ffffff !important;
+      border-color: #10b981 !important;
+      color: #047857 !important;
+    }
+
+    /* Vibrant Colorful Summary Metric Boxes (Sell Entry Right Card) */
+    .sum-metric-box {
+      border-left-width: 4px !important;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    html[data-mode="light"] .sum-metric-weight {
+      background: linear-gradient(135deg, #f8fafc, #e0f2fe) !important;
+      border-color: #7dd3fc !important;
+      border-left-color: #0284c7 !important;
+    }
+    html[data-mode="light"] .sum-metric-total {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5) !important;
+      border-color: #6ee7b7 !important;
+      border-left-color: #059669 !important;
+    }
+    html[data-mode="light"] .sum-metric-dept {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe) !important;
+      border-color: #93c5fd !important;
+      border-left-color: #2563eb !important;
+    }
+    html[data-mode="light"] .sum-metric-hosp {
+      background: linear-gradient(135deg, #faf5ff, #f3e8ff) !important;
+      border-color: #d8b4fe !important;
+      border-left-color: #7c3aed !important;
+    }
+
+    /* Back / Next Navigation Buttons in Light Mode */
+    html[data-mode="light"] .nav-step-btn {
+      background-color: #ffffff;
+      color: var(--accent-primary);
+      border-color: var(--accent-border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    html[data-mode="light"] .nav-step-btn:hover:not(:disabled) {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+    html[data-mode="light"] .nav-step-btn:disabled {
+      color: #94a3b8;
+      border-color: #e2e8f0;
+      background-color: #f8fafc;
+    }
+
+    /* Theme Picker Modal Gallery Cards */
+    .theme-card-option {
+      cursor: pointer;
+      border-radius: 1rem;
+      border: 2px solid var(--border-color);
+      background: var(--surface-bg);
+      padding: 0.75rem;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      text-align: left;
+    }
+    .theme-card-option:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-primary);
+    }
+    .theme-card-option.is-active {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     /* Color-coded select dropdowns */
@@ -299,7 +1118,7 @@
 
       /* Hide sidebar, topbar, main content, and non-printable modals by default */
       aside, header, main, .no-print, .hidden,
-      #auth-modal, #line-send-modal, #supabase-modal, #import-modal,
+      #auth-modal, #line-send-modal, #supabase-modal, #import-modal, #theme-picker-modal,
       #sidebar, #sidebar-overlay, #btn-toggle-sidebar,
       #mobile-nav-bar, #desktop-nav-footer {
         display: none !important;
@@ -479,18 +1298,18 @@
     
     <!-- Top Logo Box -->
     <div class="p-4 border-b border-slate-800/60 flex items-center space-x-3">
-      <div class="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 font-extrabold text-xl shadow-lg shadow-emerald-500/20">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-emerald-500/30 flex-shrink-0">
         <i class="fa-solid fa-recycle"></i>
       </div>
-      <div>
-        <h1 class="text-sm font-bold text-white leading-tight">ธนาคารมูลฝอยรีไซเคิล</h1>
-        <p class="text-xs text-emerald-400 font-semibold">รพ.๕๐ พรรษาฯ</p>
+      <div class="min-w-0">
+        <h1 class="text-sm font-bold text-white leading-tight truncate">ธนาคารมูลฝอยรีไซเคิล</h1>
+        <p class="text-xs text-emerald-400 font-semibold truncate">รพ.๕๐ พรรษาฯ</p>
       </div>
     </div>
 
     <!-- User Profile Card Box -->
-    <div class="p-3 mx-3 my-3 bg-slate-900/90 rounded-2xl border border-slate-800 flex items-center space-x-3 shadow-inner">
-      <div class="w-9 h-9 rounded-full bg-emerald-500 text-slate-950 font-bold flex items-center justify-center text-sm shadow">
+    <div class="sidebar-profile-box p-3 mx-3 my-3 bg-slate-900/90 rounded-2xl border border-slate-800 flex items-center space-x-3 shadow-inner">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-white font-bold flex items-center justify-center text-sm shadow flex-shrink-0">
         <span id="user-avatar-text">น</span>
       </div>
       <div class="overflow-hidden">
@@ -503,63 +1322,65 @@
 
     <!-- Sidebar Menu Navigation Links -->
     <nav class="flex-grow px-3 space-y-1 text-xs font-medium">
-      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-link w-full px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition">
-        <i class="fa-solid fa-chart-pie text-sm"></i>
-        <span>Dashboard</span>
+      <div class="sidebar-section-label pt-1 pb-1 px-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider">ภาพรวม & ระบบงาน</div>
+
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #10b981, #0d9488);"><i class="fa-solid fa-chart-pie"></i></span>
+        <span class="truncate">Dashboard</span>
       </button>
 
-      <button onclick="switchTab('sell-entry')" id="nav-sell-entry" class="nav-link w-full px-3 py-2.5 rounded-xl bg-emerald-600 text-white flex items-center space-x-3 shadow transition">
-        <i class="fa-solid fa-cart-shopping text-sm text-emerald-400"></i>
-        <span>บันทึกการรับซื้อ</span>
+      <button onclick="switchTab('sell-entry')" id="nav-sell-entry" class="nav-link nav-active w-full px-2.5 py-2 rounded-xl bg-emerald-600 text-white flex items-center space-x-2.5 shadow transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #f97316, #ea580c);"><i class="fa-solid fa-cart-shopping"></i></span>
+        <span class="truncate">บันทึกการรับซื้อ</span>
       </button>
 
-      <button onclick="switchTab('sales-history')" id="nav-sales-history" class="nav-link w-full px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition">
-        <i class="fa-solid fa-clock-rotate-left text-sm text-cyan-400"></i>
-        <span>ประวัติการขาย</span>
+      <button onclick="switchTab('sales-history')" id="nav-sales-history" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #06b6d4, #0284c7);"><i class="fa-solid fa-clock-rotate-left"></i></span>
+        <span class="truncate">ประวัติการขาย</span>
       </button>
 
-      <button onclick="switchTab('sales-summary')" id="nav-sales-summary" class="nav-link w-full px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition">
-        <i class="fa-solid fa-chart-line text-sm text-amber-400"></i>
-        <span>สรุปข้อมูลการขายรวม</span>
+      <button onclick="switchTab('sales-summary')" id="nav-sales-summary" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #3b82f6, #2563eb);"><i class="fa-solid fa-chart-line"></i></span>
+        <span class="truncate">สรุปข้อมูลการขายรวม</span>
       </button>
 
-      <button onclick="switchTab('monthly-receipt')" id="nav-monthly-receipt" class="nav-link w-full px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition">
-        <i class="fa-solid fa-print text-sm text-purple-400"></i>
-        <span>พิมพ์ใบเสร็จสรุปเดือน</span>
+      <button onclick="switchTab('monthly-receipt')" id="nav-monthly-receipt" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #a855f7, #7e22ce);"><i class="fa-solid fa-print"></i></span>
+        <span class="truncate">พิมพ์ใบเสร็จสรุปเดือน</span>
       </button>
 
-      <div class="pt-4 pb-1 px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+      <div class="sidebar-section-label pt-4 pb-1 px-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
         จัดการข้อมูล (ADMIN)
       </div>
 
-      <button onclick="switchTab('departments')" id="nav-departments" class="nav-link w-full px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition">
-        <i class="fa-solid fa-building-user text-sm text-purple-400"></i>
-        <span>หน่วยงาน</span>
+      <button onclick="switchTab('departments')" id="nav-departments" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);"><i class="fa-solid fa-building-user"></i></span>
+        <span class="truncate">หน่วยงาน</span>
       </button>
 
-      <button onclick="switchTab('waste-types')" id="nav-waste-types" class="nav-link w-full px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition">
-        <i class="fa-solid fa-boxes-stacked text-sm text-amber-400"></i>
-        <span>ประเภทขยะ</span>
+      <button onclick="switchTab('waste-types')" id="nav-waste-types" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="fa-solid fa-boxes-stacked"></i></span>
+        <span class="truncate">ประเภทขยะ</span>
       </button>
 
-      <button onclick="switchTab('stores')" id="nav-stores" class="nav-link w-full px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition">
-        <i class="fa-solid fa-store text-sm text-blue-400"></i>
-        <span>ร้านค้ารับซื้อ</span>
+      <button onclick="switchTab('stores')" id="nav-stores" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #0ea5e9, #1d4ed8);"><i class="fa-solid fa-store"></i></span>
+        <span class="truncate">ร้านค้ารับซื้อ</span>
       </button>
 
-      <button onclick="switchTab('line-users')" id="nav-line-users" class="nav-link w-full px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition">
-        <i class="fa-brands fa-line text-sm text-emerald-400"></i>
-        <span>ผู้ใช้ & กลุ่ม LINE</span>
+      <button onclick="switchTab('line-users')" id="nav-line-users" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #22c55e, #15803d);"><i class="fa-brands fa-line"></i></span>
+        <span class="truncate">ผู้ใช้ & กลุ่ม LINE</span>
       </button>
 
-      <button onclick="switchTab('users-manage')" id="nav-users-manage" class="nav-link w-full px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition admin-only">
-        <i class="fa-solid fa-users-gear text-sm text-rose-400"></i>
-        <span>จัดการบัญชีผู้ใช้</span>
+      <button onclick="switchTab('users-manage')" id="nav-users-manage" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition admin-only">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #f43f5e, #e11d48);"><i class="fa-solid fa-users-gear"></i></span>
+        <span class="truncate">จัดการบัญชีผู้ใช้</span>
       </button>
 
-      <button onclick="switchTab('backup-restore')" id="nav-backup-restore" class="nav-link w-full px-3 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-3 transition">
-        <i class="fa-solid fa-shield-halved text-sm text-sky-400"></i>
-        <span>สำรอง/กู้คืนข้อมูล</span>
+      <button onclick="switchTab('backup-restore')" id="nav-backup-restore" class="nav-link w-full px-2.5 py-2 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white flex items-center space-x-2.5 transition">
+        <span class="sidebar-icon-badge" style="background: linear-gradient(135deg, #6366f1, #0891b2);"><i class="fa-solid fa-shield-halved"></i></span>
+        <span class="truncate">สำรอง/กู้คืนข้อมูล</span>
       </button>
 
       <!-- LINE OA QR CODE CARD (Easy Scan to Add Friend) -->
@@ -583,7 +1404,12 @@
 
     <!-- Bottom Sidebar Controls -->
     <div class="p-3 border-t border-slate-800/80 space-y-2 text-xs">
-      <button onclick="openSupabaseModal()" class="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 rounded-xl flex items-center justify-center space-x-2 transition font-medium cursor-pointer">
+      <button onclick="openThemePickerModal()" class="sidebar-bottom-btn w-full py-2 px-3 bg-gradient-to-r from-emerald-500/20 via-cyan-500/20 to-indigo-500/20 hover:from-emerald-500/30 hover:to-indigo-500/30 text-emerald-300 border border-emerald-500/35 rounded-xl flex items-center justify-center space-x-2 transition font-bold cursor-pointer">
+        <i class="fa-solid fa-palette text-cyan-400"></i>
+        <span>เปลี่ยนธีมสีสัน (6 ธีม)</span>
+      </button>
+
+      <button onclick="openSupabaseModal()" class="sidebar-bottom-btn w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 rounded-xl flex items-center justify-center space-x-2 transition font-medium cursor-pointer">
         <i class="fa-solid fa-database text-emerald-400"></i>
         <span>ตั้งค่าเชื่อมต่อ Database</span>
       </button>
@@ -602,9 +1428,9 @@
   <!-- MAIN CONTENT AREA -->
   <div class="flex-1 flex flex-col min-h-screen min-w-0 w-full overflow-x-hidden">
     
-    <header class="min-h-[56px] bg-[#0b1329]/90 backdrop-blur border-b border-slate-800 px-2.5 sm:px-6 py-2 flex items-center justify-between gap-2 sticky top-0 z-20" style="padding-top: max(0.5rem, env(safe-area-inset-top));">
+    <header id="app-header" class="min-h-[60px] bg-[#0b1329]/90 backdrop-blur border-b border-slate-800 px-2.5 sm:px-6 py-2 flex items-center justify-between gap-2 sticky top-0 z-20" style="padding-top: max(0.5rem, env(safe-area-inset-top));">
       <div class="flex items-center space-x-2 min-w-0">
-        <button onclick="toggleSidebar()" id="btn-toggle-sidebar" class="p-2 rounded-lg hover:bg-slate-800 active:bg-slate-700 text-slate-300 hover:text-white transition flex-shrink-0 cursor-pointer" title="เปิด/ปิดเมนู" aria-label="เปิด/ปิดเมนู">
+        <button onclick="toggleSidebar()" id="btn-toggle-sidebar" class="p-2 rounded-xl hover:bg-slate-800 active:bg-slate-700 text-slate-300 hover:text-white transition flex-shrink-0 cursor-pointer" title="เปิด/ปิดเมนู" aria-label="เปิด/ปิดเมนู">
           <i class="fa-solid fa-bars text-lg"></i>
         </button>
         <!-- Desktop & Tablet Header Back / Next Navigation -->
@@ -622,22 +1448,49 @@
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
         </span>
-        <span id="db-status-badge" class="text-[11px] sm:text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 sm:px-2.5 py-1 rounded-full border border-emerald-500/20 truncate max-w-[140px] sm:max-w-xs md:max-w-none">
+        <span id="db-status-badge" class="text-[11px] sm:text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 sm:px-2.5 py-1 rounded-full border border-emerald-500/20 truncate max-w-[120px] sm:max-w-[200px] xl:max-w-none">
           Connected (Supabase Live)
         </span>
       </div>
 
-      <div class="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
-        <div class="text-right flex flex-col items-end">
-          <div class="flex items-center space-x-1.5 sm:space-x-2">
-            <span id="top-user-fullname" class="text-[11px] sm:text-xs font-bold text-slate-100 max-w-[110px] sm:max-w-none truncate">นายแสงตะวัน ชาวเขา</span>
-            <span id="user-role-badge" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">Admin</span>
+      <div class="flex items-center space-x-1.5 sm:space-x-2.5 flex-shrink-0">
+        <!-- Live Thailand Date & Clock Pill (Portal Style) -->
+        <div id="header-live-clock-wrap" class="hidden xl:flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-slate-900/70 border border-slate-800 text-[11px]">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <div class="leading-tight">
+            <div id="header-live-date" class="text-[10px] text-slate-400 font-medium">วันศุกร์ที่ 25 ธันวาคม 2569</div>
+            <div id="header-live-time" class="text-xs font-extrabold font-mono text-slate-100">00:00:00 น.</div>
           </div>
-          <p class="hidden sm:block text-[10px] text-slate-400">โรงพยาบาล ๕๐ พรรษา มหาวชิราลงกรณ</p>
         </div>
-        <button onclick="handleLogout()" class="px-2 sm:px-2.5 py-1.5 bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/80 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer flex-shrink-0" title="ออกจากระบบ / สลับบัญชี">
+
+        <!-- Theme Switcher Button -->
+        <button type="button" id="btn-open-theme-picker" onclick="openThemePickerModal()" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-blue-600 hover:brightness-110 text-white text-xs font-bold flex items-center space-x-1.5 shadow-md transition cursor-pointer flex-shrink-0 no-print" title="เลือกธีมและสีสันหน้าต่าง (6 ธีม)">
+          <i class="fa-solid fa-palette text-xs"></i>
+          <span class="hidden sm:inline" id="header-active-theme-name">เปลี่ยนธีม</span>
+        </button>
+
+        <!-- Quick Light / Dark Toggle -->
+        <button type="button" id="btn-quick-dark-toggle" onclick="toggleQuickLightDark()" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center justify-center transition cursor-pointer flex-shrink-0 no-print" title="สลับโหมดสว่าง / โหมดมืด">
+          <i id="quick-mode-icon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+
+        <!-- User Avatar & Info Pill -->
+        <div class="flex items-center space-x-2 pl-1">
+          <div class="hidden sm:flex w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white font-extrabold text-xs items-center justify-center shadow-md flex-shrink-0 portal-icon-badge" style="width:34px;height:34px;border-radius:9999px;font-size:0.75rem;">
+            <span id="top-user-avatar">น</span>
+          </div>
+          <div class="text-right flex flex-col items-end">
+            <div class="flex items-center space-x-1.5">
+              <span id="top-user-fullname" class="text-[11px] sm:text-xs font-bold text-slate-100 max-w-[95px] sm:max-w-none truncate">นายแสงตะวัน ชาวเขา</span>
+              <span id="user-role-badge" class="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">Admin</span>
+            </div>
+            <p class="hidden md:block text-[10px] text-slate-400">โรงพยาบาล ๕๐ พรรษา มหาวชิราลงกรณ</p>
+          </div>
+        </div>
+
+        <button onclick="handleLogout()" class="px-2 sm:px-2.5 py-1.5 bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/80 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition cursor-pointer flex-shrink-0" title="ออกจากระบบ / สลับบัญชี">
           <i class="fa-solid fa-right-from-bracket text-[11px]"></i>
-          <span class="hidden sm:inline">ออกจากระบบ</span>
+          <span class="hidden lg:inline">ออกจากระบบ</span>
         </button>
       </div>
     </header>
@@ -645,15 +1498,47 @@
     <main class="p-3 sm:p-6 pb-24 lg:pb-8 space-y-4 sm:space-y-6 flex-grow">
 
       <!-- DASHBOARD -->
-      <section id="view-dashboard" class="tab-content hidden space-y-6">
-        <!-- Top Header Bar -->
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-slate-800 pb-4">
-          <div>
-            <h2 class="text-xl font-bold text-white flex items-center space-x-2">
-              <i class="fa-solid fa-chart-line text-emerald-400"></i>
-              <span>แผงควบคุมสรุปผล (Dashboard)</span>
+      <section id="view-dashboard" class="tab-content hidden space-y-5">
+        <!-- PORTAL HERO WELCOME BANNER (Reference Style) -->
+        <div id="dash-hero-banner" class="portal-hero rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1 min-w-0">
+            <div class="text-[11px] font-semibold tracking-wide text-emerald-100/90 uppercase">
+              โรงพยาบาล ๕๐ พรรษา มหาวชิราลงกรณ • RECYCLE BANK MANAGEMENT PORTAL
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight truncate">
+              สวัสดี, <span id="dash-hero-username">นายแสงตะวัน ชาวเขา</span>
             </h2>
-            <p class="text-xs text-slate-400">โรงพยาบาล ๕๐ พรรษา มหาวชิราลงกรณ <span class="live-sync-meta text-emerald-400/90 font-medium"></span></p>
+            <p class="text-xs sm:text-sm text-white/85">
+              ระบบศูนย์รวมบริหารจัดการธนาคารมูลฝอยรีไซเคิล — <span id="dash-hero-role" class="font-bold text-emerald-200">ผู้ดูแลระบบ</span>
+              <span class="live-sync-meta text-emerald-200 font-medium ml-1"></span>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <div class="px-3.5 py-2 rounded-xl bg-white/15 backdrop-blur border border-white/25 text-xs font-bold text-white flex items-center space-x-1.5">
+              <i class="fa-regular fa-calendar"></i>
+              <span>ปี พ.ศ. <span id="dash-hero-year">2569</span></span>
+            </div>
+            <button type="button" onclick="openThemePickerModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 text-xs font-bold text-white flex items-center space-x-1.5 cursor-pointer transition">
+              <i class="fa-solid fa-palette"></i>
+              <span>เปลี่ยนธีมสี</span>
+            </button>
+            <button type="button" onclick="switchTab('sell-entry')" class="portal-hero-cta px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 text-xs font-extrabold shadow-lg flex items-center space-x-1.5 cursor-pointer transition">
+              <i class="fa-solid fa-plus"></i>
+              <span>บันทึกรับซื้อขยะ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Top Action Bar -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div class="flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-white text-sm portal-icon-badge" style="width:32px;height:32px;background:linear-gradient(135deg,#10b981,#0d9488);">
+              <i class="fa-solid fa-chart-line"></i>
+            </span>
+            <div>
+              <h3 class="text-base font-bold text-white leading-tight">แผงควบคุมสรุปผล (Dashboard)</h3>
+              <p class="text-[11px] text-slate-400">ภาพรวมยอดรับซื้อ สวัสดิการ และคาร์บอนเครดิตแบบเรียลไทม์</p>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -765,65 +1650,151 @@
           </div>
         </div>
 
-        <!-- ROW 1: 5 KPI Cards -->
+        <!-- ROW 1: 5 VIBRANT PORTAL KPI CARDS -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <!-- Card 1: การรับซื้อแล้ว -->
-          <div class="bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between">
+          <div class="portal-kpi-card bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between gap-2" style="--strip-grad: linear-gradient(90deg,#10b981,#14b8a6);">
             <div class="min-w-0">
               <div class="text-[11px] font-semibold text-slate-400">การรับซื้อแล้ว</div>
               <div class="text-xl font-extrabold text-white mt-1"><span id="dash-kpi-count">0</span> <span class="text-xs font-semibold text-slate-300">รายการ</span></div>
               <div class="text-[10px] text-emerald-400 mt-1 flex items-center"><i class="fa-solid fa-calculator text-[9px] mr-1"></i> <span id="dash-kpi-avg-price">ราคาเฉลี่ย ฿0.00/กก.</span></div>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-base shadow-inner flex-shrink-0">
+            <div class="portal-icon-badge" style="background:linear-gradient(135deg,#10b981,#059669);--badge-glow:rgba(16,185,129,0.45);">
               <i class="fa-solid fa-truck-ramp-box"></i>
             </div>
           </div>
 
           <!-- Card 2: น้ำหนักรวมสะสม -->
-          <div class="bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between">
+          <div class="portal-kpi-card bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between gap-2" style="--strip-grad: linear-gradient(90deg,#06b6d4,#0284c7);">
             <div class="min-w-0">
               <div class="text-[11px] font-semibold text-slate-400">น้ำหนักรวมสะสม</div>
               <div class="text-xl font-extrabold text-white mt-1"><span id="dash-kpi-weight">0.00</span> <span class="text-xs font-semibold text-slate-300">กก.</span></div>
               <div class="text-[10px] text-teal-400 mt-1 flex items-center"><i class="fa-solid fa-scale-balanced text-[9px] mr-1"></i> <span id="dash-kpi-avg-weight">เฉลี่ย 0.00 กก./ครั้ง</span></div>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center text-base shadow-inner flex-shrink-0">
+            <div class="portal-icon-badge" style="background:linear-gradient(135deg,#06b6d4,#0284c7);--badge-glow:rgba(6,182,212,0.45);">
               <i class="fa-solid fa-weight-scale"></i>
             </div>
           </div>
 
           <!-- Card 3: มูลค่ารวมสะสม -->
-          <div class="bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between">
+          <div class="portal-kpi-card bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between gap-2" style="--strip-grad: linear-gradient(90deg,#f97316,#f59e0b);">
             <div class="min-w-0">
               <div class="text-[11px] font-semibold text-slate-400">มูลค่ารวมสะสม</div>
               <div class="text-xl font-extrabold text-cyan-400 mt-1">฿ <span id="dash-kpi-total">0.00</span></div>
               <div class="text-[10px] text-cyan-400 mt-1 flex items-center"><i class="fa-solid fa-wallet text-[9px] mr-1"></i> <span id="dash-kpi-avg-total">เฉลี่ย ฿0.00/ครั้ง</span></div>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center text-base shadow-inner flex-shrink-0">
+            <div class="portal-icon-badge" style="background:linear-gradient(135deg,#f97316,#ea580c);--badge-glow:rgba(249,115,22,0.45);">
               <i class="fa-solid fa-money-bill-wave"></i>
             </div>
           </div>
 
           <!-- Card 4: สวัสดิการแผนก (80%) -->
-          <div class="bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between">
+          <div class="portal-kpi-card bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between gap-2" style="--strip-grad: linear-gradient(90deg,#3b82f6,#2563eb);">
             <div class="min-w-0">
               <div class="text-[11px] font-semibold text-slate-400">สวัสดิการแผนก (80%)</div>
               <div class="text-xl font-extrabold text-blue-400 mt-1">฿ <span id="dash-kpi-dept-welfare">0.00</span></div>
               <div class="text-[10px] text-blue-400 mt-1 flex items-center"><i class="fa-solid fa-building-user text-[9px] mr-1"></i> <span>เข้าสวัสดิการแผนก</span></div>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center text-base shadow-inner flex-shrink-0">
+            <div class="portal-icon-badge" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);--badge-glow:rgba(59,130,246,0.45);">
               <i class="fa-solid fa-building-user"></i>
             </div>
           </div>
 
           <!-- Card 5: สวัสดิการโรงพยาบาล (20%) -->
-          <div class="bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between">
+          <div class="portal-kpi-card bg-[#0f172a] rounded-2xl p-4 border border-slate-800 shadow-xl flex items-center justify-between gap-2" style="--strip-grad: linear-gradient(90deg,#a855f7,#7c3aed);">
             <div class="min-w-0">
               <div class="text-[11px] font-semibold text-slate-400">สวัสดิการ รพ. (20%)</div>
               <div class="text-xl font-extrabold text-purple-300 mt-1">฿ <span id="dash-kpi-hosp-welfare">0.00</span></div>
               <div class="text-[10px] text-purple-400 mt-1 flex items-center"><i class="fa-solid fa-hospital-user text-[9px] mr-1"></i> <span>เข้าสวัสดิการ รพ.</span></div>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center text-base shadow-inner flex-shrink-0">
+            <div class="portal-icon-badge" style="background:linear-gradient(135deg,#a855f7,#7c3aed);--badge-glow:rgba(168,85,247,0.45);">
               <i class="fa-solid fa-hospital-user"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- PORTAL QUICK-ACCESS MODULE CARDS (Colorful Reference Portal Grid) -->
+        <div id="dash-quick-modules" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-grid-2 text-emerald-400"></i>
+                <span>ระบบงานธนาคารมูลฝอยรีไซเคิล (เข้าถึงด่วน)</span>
+              </h3>
+              <p class="text-[11px] text-slate-400">เข้าถึงหน้าบันทึก รายงาน ใบเสร็จ และจัดการข้อมูลได้ทันทีในคลิกเดียว</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="portal-module-card" style="--strip-grad: linear-gradient(90deg,#f97316,#ea580c);">
+              <div class="flex items-start justify-between">
+                <div class="portal-icon-badge" style="background:linear-gradient(135deg,#f97316,#ea580c);--badge-glow:rgba(249,115,22,0.4);"><i class="fa-solid fa-recycle"></i></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>พร้อมใช้งาน</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-white">บันทึกการรับซื้อขยะรีไซเคิล</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">ชั่งน้ำหนัก คิดยอดสวัสดิการ 80/20 ออกใบเสร็จและส่งสลิป LINE</p>
+              </div>
+              <button type="button" onclick="switchTab('sell-entry')" class="portal-cta-btn" style="--strip-grad: linear-gradient(135deg,#f97316,#ea580c);"><span>เข้าสู่หน้าบันทึก</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></button>
+            </div>
+
+            <div class="portal-module-card" style="--strip-grad: linear-gradient(90deg,#06b6d4,#0284c7);">
+              <div class="flex items-start justify-between">
+                <div class="portal-icon-badge" style="background:linear-gradient(135deg,#06b6d4,#0284c7);--badge-glow:rgba(6,182,212,0.4);"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ออนไลน์</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-white">ประวัติการขาย & สลิปย้อนหลัง</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">ตรวจสอบรายการย้อนหลัง พิมพ์ใบเสร็จ A4 แนบภาพ และส่งออกไฟล์</p>
+              </div>
+              <button type="button" onclick="switchTab('sales-history')" class="portal-cta-btn" style="--strip-grad: linear-gradient(135deg,#06b6d4,#0284c7);"><span>เปิดดูประวัติ</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></button>
+            </div>
+
+            <div class="portal-module-card" style="--strip-grad: linear-gradient(90deg,#3b82f6,#1d4ed8);">
+              <div class="flex items-start justify-between">
+                <div class="portal-icon-badge" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);--badge-glow:rgba(59,130,246,0.4);"><i class="fa-solid fa-chart-column"></i></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ออนไลน์</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-white">สรุปข้อมูลการขายรวม</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">สรุปยอดแยกตามประเภท หน่วยงาน รายวัน พร้อมดาวน์โหลด PDF & Excel</p>
+              </div>
+              <button type="button" onclick="switchTab('sales-summary')" class="portal-cta-btn" style="--strip-grad: linear-gradient(135deg,#3b82f6,#1d4ed8);"><span>เปิดดูสรุปยอด</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></button>
+            </div>
+
+            <div class="portal-module-card" style="--strip-grad: linear-gradient(90deg,#a855f7,#7c3aed);">
+              <div class="flex items-start justify-between">
+                <div class="portal-icon-badge" style="background:linear-gradient(135deg,#a855f7,#7c3aed);--badge-glow:rgba(168,85,247,0.4);"><i class="fa-solid fa-print"></i></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ออนไลน์</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-white">พิมพ์ใบเสร็จสรุปเดือน</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">ออกใบสำคัญรับเงินต้นฉบับ/สำเนา พอดีหน้ากระดาษ A4 สำหรับส่งเบิก</p>
+              </div>
+              <button type="button" onclick="switchTab('monthly-receipt')" class="portal-cta-btn" style="--strip-grad: linear-gradient(135deg,#a855f7,#7c3aed);"><span>พิมพ์ใบเสร็จเดือน</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></button>
+            </div>
+
+            <div class="portal-module-card admin-only" style="--strip-grad: linear-gradient(90deg,#10b981,#059669);">
+              <div class="flex items-start justify-between">
+                <div class="portal-icon-badge" style="background:linear-gradient(135deg,#10b981,#059669);--badge-glow:rgba(16,185,129,0.4);"><i class="fa-brands fa-line"></i></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>เรียลไทม์</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-white">ผู้ใช้ & กลุ่มแจ้งเตือน LINE</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">จัดการรายชื่อผู้รับสลิปอัตโนมัติ ซิงก์ลูกค้าสแกน QR เรียลไทม์</p>
+              </div>
+              <button type="button" onclick="switchTab('line-users')" class="portal-cta-btn" style="--strip-grad: linear-gradient(135deg,#10b981,#059669);"><span>จัดการ LINE OA</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></button>
+            </div>
+
+            <div class="portal-module-card admin-only" style="--strip-grad: linear-gradient(90deg,#4f46e5,#1e40af);">
+              <div class="flex items-start justify-between">
+                <div class="portal-icon-badge" style="background:linear-gradient(135deg,#4f46e5,#1e40af);--badge-glow:rgba(79,70,229,0.4);"><i class="fa-solid fa-shield-halved"></i></div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>ปลอดภัย</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-extrabold text-white">สำรอง / กู้คืนข้อมูลระบบ</h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">แบ็กอัปฐานข้อมูลทุกตารางเป็น Excel / CSV และซอร์สโค้ดครบชุด</p>
+              </div>
+              <button type="button" onclick="switchTab('backup-restore')" class="portal-cta-btn" style="--strip-grad: linear-gradient(135deg,#4f46e5,#1e40af);"><span>สำรองข้อมูล</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i></button>
             </div>
           </div>
         </div>
@@ -1132,7 +2103,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-8 bg-[#0f172a] rounded-2xl p-5 border border-slate-800 shadow-xl space-y-5">
+          <div class="portal-kpi-card lg:col-span-8 bg-[#0f172a] rounded-2xl p-5 border border-slate-800 shadow-xl space-y-5" style="--strip-grad: linear-gradient(90deg,#10b981,#06b6d4,#3b82f6);">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3 text-emerald-400 font-bold text-sm">
               <div class="flex items-center space-x-2">
                 <i class="fa-solid fa-receipt"></i>
@@ -1338,31 +2309,31 @@
             </div>
           </div>
 
-          <div class="lg:col-span-4 bg-[#0f172a] rounded-2xl p-5 border border-slate-800 shadow-xl space-y-5">
+          <div class="portal-kpi-card lg:col-span-4 bg-[#0f172a] rounded-2xl p-5 border border-slate-800 shadow-xl space-y-5" style="--strip-grad: linear-gradient(90deg,#f97316,#10b981,#6366f1);">
             <div class="flex items-center space-x-2 border-b border-slate-800 pb-3 text-emerald-400 font-bold text-sm">
               <i class="fa-solid fa-calculator"></i>
               <span>สรุปยอดเงิน</span>
             </div>
 
             <div class="space-y-3 text-xs">
-              <div class="bg-[#070d1e] p-3 rounded-xl border border-slate-800 flex items-center justify-between">
-                <span class="text-slate-400">น้ำหนักสะสม:</span>
-                <span class="text-sm font-bold text-slate-100"><span id="cart-total-weight">0.00</span> กก.</span>
+              <div class="sum-metric-box sum-metric-weight bg-[#070d1e] p-3 rounded-xl border border-slate-800 flex items-center justify-between">
+                <span class="text-slate-400 font-semibold">น้ำหนักสะสม:</span>
+                <span class="text-sm font-extrabold text-slate-100"><span id="cart-total-weight">0.00</span> กก.</span>
               </div>
 
-              <div class="bg-[#070d1e] p-3 rounded-xl border border-slate-800 flex items-center justify-between">
-                <span class="text-slate-400">รวมเป็นเงินทั้งสิ้น:</span>
+              <div class="sum-metric-box sum-metric-total bg-[#070d1e] p-3 rounded-xl border border-slate-800 flex items-center justify-between">
+                <span class="text-slate-400 font-semibold">รวมเป็นเงินทั้งสิ้น:</span>
                 <span class="text-base font-extrabold text-emerald-400">฿<span id="cart-grand-total">0.00</span></span>
               </div>
 
-              <div class="bg-[#070d1e] p-3 rounded-xl border border-slate-800 flex items-center justify-between">
-                <span class="text-blue-400 font-medium">สวัสดิการแผนก (80%):</span>
-                <span class="text-sm font-bold text-blue-300">฿<span id="cart-dept-welfare">0.00</span></span>
+              <div class="sum-metric-box sum-metric-dept bg-[#070d1e] p-3 rounded-xl border border-slate-800 flex items-center justify-between">
+                <span class="text-blue-400 font-semibold">สวัสดิการแผนก (80%):</span>
+                <span class="text-sm font-extrabold text-blue-300">฿<span id="cart-dept-welfare">0.00</span></span>
               </div>
 
-              <div class="bg-[#070d1e] p-3 rounded-xl border border-slate-800 flex items-center justify-between">
-                <span class="text-purple-400 font-medium">สวัสดิการโรงพยาบาล (20%):</span>
-                <span class="text-sm font-bold text-purple-300">฿<span id="cart-hospital-welfare">0.00</span></span>
+              <div class="sum-metric-box sum-metric-hosp bg-[#070d1e] p-3 rounded-xl border border-slate-800 flex items-center justify-between">
+                <span class="text-purple-400 font-semibold">สวัสดิการโรงพยาบาล (20%):</span>
+                <span class="text-sm font-extrabold text-purple-300">฿<span id="cart-hospital-welfare">0.00</span></span>
               </div>
 
               <div class="text-[11px] text-center text-slate-500 italic">
@@ -2176,9 +3147,38 @@
     </nav>
   </div>
 
+  <!-- MODAL: THEME PICKER (6 CURATED MODERN PORTAL & DARK THEMES) -->
+  <div id="theme-picker-modal" class="fixed inset-0 z-[75] bg-slate-950/70 backdrop-blur-sm hidden flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto no-print" onclick="if(event.target===this) closeThemePickerModal();">
+    <div class="theme-modal-card bg-[#0f172a] rounded-3xl max-w-3xl w-full p-5 sm:p-6 border border-slate-800 shadow-2xl space-y-5 my-4 sm:my-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+        <div class="flex items-center space-x-3">
+          <div class="portal-icon-badge" style="width:40px;height:40px;background:linear-gradient(135deg,#10b981,#06b6d4,#6366f1);">
+            <i class="fa-solid fa-palette"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-white">เลือกธีมและสีสันหน้าต่าง (6 ธีมยอดนิยม)</h3>
+            <p class="text-[11px] text-slate-400">เปลี่ยนโทนสีได้ทันทีแบบเรียลไทม์ พร้อมจดจำธีมที่คุณเลือกไว้อัตโนมัติ</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeThemePickerModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer transition" title="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+
+      <div id="theme-picker-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs">
+        <span class="text-slate-400"><i class="fa-solid fa-wand-magic-sparkles text-emerald-400 mr-1"></i>ทุกธีมปรับสีกราฟ ปุ่ม และรายการค้นหาให้คมชัดอัตโนมัติ</span>
+        <button type="button" onclick="closeThemePickerModal()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold shadow cursor-pointer transition">
+          เสร็จสิ้น
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: SUPABASE DATABASE CONNECTION SETTINGS (MATCHING SCREENSHOT 1) -->
   <div id="supabase-modal" class="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md hidden flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-[#0f172a] rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-800 shadow-2xl space-y-5 my-4 sm:my-6 relative">
+    <div class="theme-modal-card bg-[#0f172a] rounded-2xl max-w-md w-full p-5 sm:p-6 border border-slate-800 shadow-2xl space-y-5 my-4 sm:my-6 relative">
       
       <!-- Modal Header -->
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -2251,7 +3251,7 @@
 
   <!-- MODAL: พรีวิวต้นฉบับ & ส่ง LINE -->
   <div id="line-send-modal" class="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-md hidden flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-[#0f172a] rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-slate-800 shadow-2xl space-y-5 my-4 sm:my-6">
+    <div class="theme-modal-card bg-[#0f172a] rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-slate-800 shadow-2xl space-y-5 my-4 sm:my-6">
       
       <!-- Modal Header -->
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -2506,7 +3506,7 @@
 
   <!-- GENERAL REPORT PREVIEW MODAL -->
   <div id="general-report-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden flex items-center justify-center p-2 sm:p-4 overflow-hidden">
-    <div class="bg-[#0f172a] rounded-2xl max-w-7xl w-full max-h-[92vh] flex flex-col border border-slate-800 shadow-2xl overflow-hidden my-auto">
+    <div class="theme-modal-card bg-[#0f172a] rounded-2xl max-w-7xl w-full max-h-[92vh] flex flex-col border border-slate-800 shadow-2xl overflow-hidden my-auto">
       <div class="flex-none flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4 border-b border-slate-800 bg-[#0b1329] z-10 no-print">
         <h3 class="text-xs sm:text-sm font-bold text-white flex items-center space-x-2 min-w-0">
           <i class="fa-solid fa-eye text-cyan-400 flex-shrink-0"></i>
@@ -2532,7 +3532,7 @@
 
   <!-- OTHER MODALS -->
   <div id="import-modal" class="fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm hidden flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="bg-[#0f172a] rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-slate-800 shadow-2xl space-y-4 my-4 sm:my-auto max-h-[92vh] overflow-y-auto">
+    <div class="theme-modal-card bg-[#0f172a] rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-slate-800 shadow-2xl space-y-4 my-4 sm:my-auto max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white flex items-center space-x-2">
           <i class="fa-solid fa-file-import text-emerald-400"></i>
@@ -3333,8 +4333,250 @@
       }
     });
 
+    // =========================================================================
+    // === MULTI-THEME PORTAL ENGINE (6 THEMES) & LIVE THAILAND HEADER CLOCK ===
+    // =========================================================================
+    const APP_THEMES = [
+      {
+        id: 'env-portal',
+        name: 'Env & Safety Portal',
+        subtitle: 'ต้นแบบตามภาพ • แถบข้างเข้ม พื้นสว่างสะอาดตา',
+        mode: 'light',
+        badge: 'แนะนำ (ต้นแบบ)',
+        metaColor: '#065f46',
+        previewSidebar: 'linear-gradient(180deg,#062a2d,#0b162d)',
+        previewCanvas: '#eef4f8',
+        previewHero: 'linear-gradient(125deg,#064e3b,#0f766e,#1d4ed8)',
+        previewDots: ['#10b981', '#06b6d4', '#f97316', '#3b82f6']
+      },
+      {
+        id: 'ocean-sky',
+        name: 'Ocean Sky Portal',
+        subtitle: 'โทนฟ้า-น้ำเงินคลีน หรูหราทันสมัยสบายตา',
+        mode: 'light',
+        badge: 'สว่าง • ฟ้าสดใส',
+        metaColor: '#0284c7',
+        previewSidebar: 'linear-gradient(180deg,#0b1f4c,#0f172a)',
+        previewCanvas: '#eaf4ff',
+        previewHero: 'linear-gradient(125deg,#1e3a8a,#0284c7,#06b6d4)',
+        previewDots: ['#0284c7', '#3b82f6', '#06b6d4', '#6366f1']
+      },
+      {
+        id: 'sunset-bloom',
+        name: 'Sunset Blossom',
+        subtitle: 'สีสันสดใส ม่วง-ชมพู-ส้มพีช มีชีวิตชีวา',
+        mode: 'light',
+        badge: 'สว่าง • สีสันสดใส',
+        metaColor: '#db2777',
+        previewSidebar: 'linear-gradient(180deg,#2e1045,#12152e)',
+        previewCanvas: '#faf2f8',
+        previewHero: 'linear-gradient(125deg,#6d28d9,#db2777,#f97316)',
+        previewDots: ['#a855f7', '#ec4899', '#f97316', '#10b981']
+      },
+      {
+        id: 'mint-eco',
+        name: 'Eco Mint Nature',
+        subtitle: 'สว่างสดชื่นทั้งหน้าจอ โทนเขียวมิ้นต์รักษ์โลก',
+        mode: 'light',
+        badge: 'สว่างทั้งหมด',
+        metaColor: '#059669',
+        previewSidebar: 'linear-gradient(180deg,#ffffff,#dcfce7)',
+        previewCanvas: '#ecfdf5',
+        previewHero: 'linear-gradient(125deg,#047857,#10b981,#0d9488)',
+        previewDots: ['#10b981', '#14b8a6', '#84cc16', '#0ea5e9']
+      },
+      {
+        id: 'midnight-emerald',
+        name: 'Midnight Emerald',
+        subtitle: 'ธีมมืดเขียวมรกตดั้งเดิม ถนอมสายตายามค่ำคืน',
+        mode: 'dark',
+        badge: 'โหมดมืด • คลาสสิก',
+        metaColor: '#0b1329',
+        previewSidebar: 'linear-gradient(180deg,#0b1329,#070d1e)',
+        previewCanvas: '#070d1e',
+        previewHero: 'linear-gradient(125deg,#065f46,#0e7490,#1d4ed8)',
+        previewDots: ['#10b981', '#06b6d4', '#f59e0b', '#a855f7']
+      },
+      {
+        id: 'royal-aurora',
+        name: 'Royal Aurora Dark',
+        subtitle: 'ธีมมืดพรีเมียม ม่วงอินดิโก้-ฟ้านีออนสุดล้ำ',
+        mode: 'dark',
+        badge: 'โหมดมืด • นีออน',
+        metaColor: '#13102b',
+        previewSidebar: 'linear-gradient(180deg,#161036,#0b0820)',
+        previewCanvas: '#08071a',
+        previewHero: 'linear-gradient(125deg,#4c1d95,#2563eb,#0891b2)',
+        previewDots: ['#a855f7', '#3b82f6', '#06b6d4', '#ec4899']
+      }
+    ];
+
+    function getActiveThemeId() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      if (cur && APP_THEMES.some(t => t.id === cur)) return cur;
+      const saved = safeStorageGet('app_ui_theme') || 'env-portal';
+      return APP_THEMES.some(t => t.id === saved) ? saved : 'env-portal';
+    }
+
+    function isLightThemeActive() {
+      return document.documentElement.getAttribute('data-mode') === 'light';
+    }
+
+    function applyAppTheme(themeId, showToast = false) {
+      const themeObj = APP_THEMES.find(t => t.id === themeId) || APP_THEMES[0];
+      const isDark = (themeObj.mode === 'dark');
+
+      document.documentElement.setAttribute('data-theme', themeObj.id);
+      document.documentElement.setAttribute('data-mode', themeObj.mode);
+      document.documentElement.classList.toggle('dark', isDark);
+
+      safeStorageSet('app_ui_theme', themeObj.id);
+      if (isDark) safeStorageSet('app_last_dark_theme', themeObj.id);
+      else safeStorageSet('app_last_light_theme', themeObj.id);
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', themeObj.metaColor);
+
+      const modeIcon = document.getElementById('quick-mode-icon');
+      if (modeIcon) {
+        modeIcon.className = isDark ? 'fa-solid fa-sun text-sm text-amber-400' : 'fa-solid fa-moon text-sm';
+      }
+      const headerLabel = document.getElementById('header-active-theme-name');
+      if (headerLabel) headerLabel.textContent = themeObj.name.split(' ')[0] + ' ธีม';
+
+      // Re-render theme gallery active checkmark if open
+      const grid = document.getElementById('theme-picker-grid');
+      if (grid && grid.children.length > 0) renderThemePickerGrid();
+
+      // Re-adapt Sell Entry colored dropdown options & selected color for Light/Dark contrast
+      if (typeof populateSellEntryDropdowns === 'function' && localDB && Array.isArray(localDB.departments)) {
+        populateSellEntryDropdowns(true);
+      }
+
+      // Live repaint Dashboard Chart.js axes, grid & donut borders
+      if (typeof activeTabId !== 'undefined' && activeTabId === 'dashboard' && typeof renderDashboard === 'function') {
+        renderDashboard();
+      } else if (typeof dirtyTabs !== 'undefined') {
+        dirtyTabs.add('dashboard');
+      }
+
+      if (showToast && typeof Swal !== 'undefined') {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: `เปลี่ยนธีมเป็น "${themeObj.name}" เรียบร้อยแล้ว`,
+          showConfirmButton: false,
+          timer: 1800
+        });
+      }
+    }
+
+    function toggleQuickLightDark() {
+      if (isLightThemeActive()) {
+        const lastDark = safeStorageGet('app_last_dark_theme') || 'midnight-emerald';
+        applyAppTheme(lastDark, true);
+      } else {
+        const lastLight = safeStorageGet('app_last_light_theme') || 'env-portal';
+        applyAppTheme(lastLight, true);
+      }
+    }
+
+    function renderThemePickerGrid() {
+      const grid = document.getElementById('theme-picker-grid');
+      if (!grid) return;
+      const activeId = getActiveThemeId();
+      grid.innerHTML = '';
+
+      APP_THEMES.forEach(t => {
+        const isActive = (t.id === activeId);
+        const isFullLightSidebar = (t.id === 'mint-eco');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `theme-card-option ${isActive ? 'is-active' : ''}`;
+        btn.onclick = () => applyAppTheme(t.id, true);
+        btn.innerHTML = `
+          <div class="rounded-xl overflow-hidden border border-slate-300/40 mb-2.5 shadow-sm flex h-24" style="background:${t.previewCanvas};">
+            <div class="w-10 h-full p-1.5 flex flex-col gap-1.5 flex-shrink-0" style="background:${t.previewSidebar};${isFullLightSidebar ? 'border-right:1px solid #d1fae5;' : ''}">
+              <div class="w-5 h-5 rounded-md mx-auto" style="background:${t.previewDots[0]};"></div>
+              <div class="h-1.5 rounded-full opacity-75" style="background:${t.previewDots[1]};"></div>
+              <div class="h-1.5 rounded-full opacity-55" style="background:${t.previewDots[2]};"></div>
+              <div class="h-1.5 rounded-full opacity-45" style="background:${t.previewDots[3]};"></div>
+            </div>
+            <div class="flex-1 p-2 flex flex-col justify-between gap-1.5">
+              <div class="h-7 rounded-lg p-1.5 flex items-center justify-between" style="background:${t.previewHero};">
+                <div class="w-14 h-2 rounded-full bg-white/85"></div>
+                <div class="w-6 h-2.5 rounded bg-white/90"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 flex-1">
+                <div class="rounded-md p-1 flex flex-col justify-between" style="background:${t.mode === 'dark' ? '#131b35' : '#ffffff'};border-top:2.5px solid ${t.previewDots[0]};">
+                  <div class="w-3 h-3 rounded" style="background:${t.previewDots[0]};"></div>
+                  <div class="h-1 rounded bg-slate-400/40 w-4/5"></div>
+                </div>
+                <div class="rounded-md p-1 flex flex-col justify-between" style="background:${t.mode === 'dark' ? '#131b35' : '#ffffff'};border-top:2.5px solid ${t.previewDots[1]};">
+                  <div class="w-3 h-3 rounded" style="background:${t.previewDots[1]};"></div>
+                  <div class="h-1 rounded bg-slate-400/40 w-4/5"></div>
+                </div>
+                <div class="rounded-md p-1 flex flex-col justify-between" style="background:${t.mode === 'dark' ? '#131b35' : '#ffffff'};border-top:2.5px solid ${t.previewDots[2]};">
+                  <div class="w-3 h-3 rounded" style="background:${t.previewDots[2]};"></div>
+                  <div class="h-1 rounded bg-slate-400/40 w-4/5"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-1.5">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white truncate">${escapeHtml(t.name)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${escapeHtml(t.subtitle)}</div>
+            </div>
+            ${isActive
+              ? '<span class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] shadow"><i class="fa-solid fa-check"></i></span>'
+              : `<span class="flex-shrink-0 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-slate-800 text-slate-300">${escapeHtml(t.badge)}</span>`
+            }
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function openThemePickerModal() {
+      renderThemePickerGrid();
+      const modal = document.getElementById('theme-picker-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeThemePickerModal() {
+      const modal = document.getElementById('theme-picker-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    let _headerClockTimer = null;
+    function updateHeaderLiveClock() {
+      const dateEl = document.getElementById('header-live-date');
+      const timeEl = document.getElementById('header-live-time');
+      if (!dateEl && !timeEl) return;
+      try {
+        const now = new Date();
+        const thDays = ['วันอาทิตย์ที่', 'วันจันทร์ที่', 'วันอังคารที่', 'วันพุธที่', 'วันพฤหัสบดีที่', 'วันศุกร์ที่', 'วันเสาร์ที่'];
+        const parts = getThailandNowParts();
+        const bkkDate = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
+        const dayLabel = thDays[bkkDate.getDay()] || '';
+        const monthFull = THAI_MONTH_NAMES[parts.month] || '';
+        if (dateEl) dateEl.textContent = `${dayLabel} ${parts.day} ${monthFull} ${parts.yearBE}`;
+        if (timeEl) timeEl.textContent = `${parts.timeStr || getThailandTimeOnly()} น.`;
+      } catch (e) {}
+    }
+
+    function startHeaderLiveClock() {
+      updateHeaderLiveClock();
+      if (_headerClockTimer) clearInterval(_headerClockTimer);
+      _headerClockTimer = setInterval(updateHeaderLiveClock, 1000);
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       try {
+        applyAppTheme(getActiveThemeId(), false);
+        startHeaderLiveClock();
         if (typeof initLineQrSidebarImage === 'function') initLineQrSidebarImage();
         initLocalDatabase();
         handleResponsiveInit();
@@ -3590,15 +4832,26 @@
 
       // Top bar Profile Display
       const topName = document.getElementById('top-user-fullname');
+      const topAvatar = document.getElementById('top-user-avatar');
       const roleBadge = document.getElementById('user-role-badge');
+      const initialChar = displayName.trim().charAt(0).toUpperCase() || 'U';
       if (topName) topName.textContent = displayName;
+      if (topAvatar) topAvatar.textContent = initialChar;
+
+      // Dashboard Hero Welcome Banner Sync
+      const heroUser = document.getElementById('dash-hero-username');
+      const heroRole = document.getElementById('dash-hero-role');
+      if (heroUser) heroUser.textContent = displayName;
+      if (heroRole) {
+        heroRole.textContent = isAdmin ? 'ผู้ดูแลระบบสูงสุด (Admin)' : (isUser ? 'เจ้าหน้าที่บันทึกข้อมูล (User)' : 'ผู้เข้าชมรายงาน (Viewer)');
+      }
 
       // Sidebar Profile Card Display (sync with logged-in user!)
       const sidebarName = document.getElementById('current-user-fullname');
       const sidebarRoleBadge = document.getElementById('current-user-role-badge');
       const avatarText = document.getElementById('user-avatar-text');
       if (sidebarName) sidebarName.textContent = displayName;
-      if (avatarText) avatarText.textContent = displayName.trim().charAt(0).toUpperCase() || 'U';
+      if (avatarText) avatarText.textContent = initialChar;
       if (sidebarRoleBadge) sidebarRoleBadge.textContent = role.toUpperCase();
       
       if (roleBadge) {
@@ -4507,7 +5760,7 @@
       }
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.nav-link').forEach(btn => {
-        btn.classList.remove('bg-emerald-600', 'text-white');
+        btn.classList.remove('nav-active', 'bg-emerald-600', 'text-white');
         btn.classList.add('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
       });
 
@@ -4516,7 +5769,7 @@
 
       if (targetView) targetView.classList.remove('hidden');
       if (targetNav) {
-        targetNav.classList.add('bg-emerald-600', 'text-white');
+        targetNav.classList.add('nav-active', 'bg-emerald-600', 'text-white');
         targetNav.classList.remove('text-slate-400', 'hover:bg-slate-800');
       }
 
@@ -6160,9 +7413,51 @@ ${itemsListText}
       { dot: '🔶', bg: '#150a05', color: '#f59e0b', border: '#92400e' }
     ];
 
-    // === Color palette for waste types (by material category) ===
+    const DEPT_COLORS_LIGHT = [
+      { dot: '🔴', bg: '#fef2f2', color: '#b91c1c', border: '#ef4444' },
+      { dot: '🟠', bg: '#fff7ed', color: '#c2410c', border: '#f97316' },
+      { dot: '🟡', bg: '#fefce8', color: '#a16207', border: '#eab308' },
+      { dot: '🟢', bg: '#f0fdf4', color: '#15803d', border: '#22c55e' },
+      { dot: '🔵', bg: '#eff6ff', color: '#1d4ed8', border: '#3b82f6' },
+      { dot: '🟣', bg: '#faf5ff', color: '#7e22ce', border: '#a855f7' },
+      { dot: '🟤', bg: '#fef3c7', color: '#92400e', border: '#d97706' },
+      { dot: '⚪', bg: '#f1f5f9', color: '#334155', border: '#64748b' },
+      { dot: '🩵', bg: '#ecfeff', color: '#0e7490', border: '#06b6d4' },
+      { dot: '💛', bg: '#fffbeb', color: '#b45309', border: '#f59e0b' },
+      { dot: '💚', bg: '#ecfdf5', color: '#047857', border: '#10b981' },
+      { dot: '💙', bg: '#f0f9ff', color: '#0369a1', border: '#0ea5e9' },
+      { dot: '💜', bg: '#f5f3ff', color: '#6d28d9', border: '#8b5cf6' },
+      { dot: '🩷', bg: '#fdf2f8', color: '#be185d', border: '#ec4899' },
+      { dot: '🧡', bg: '#fff7ed', color: '#c2410c', border: '#fb923c' },
+      { dot: '💖', bg: '#fff1f2', color: '#be123c', border: '#f43f5e' },
+      { dot: '🤍', bg: '#f8fafc', color: '#475569', border: '#94a3b8' },
+      { dot: '💎', bg: '#f0f9ff', color: '#0284c7', border: '#38bdf8' },
+      { dot: '🌸', bg: '#fdf4ff', color: '#a21caf', border: '#d946ef' },
+      { dot: '🔶', bg: '#fffbeb', color: '#b45309', border: '#f59e0b' }
+    ];
+
+    function getDeptColorStyle(idx) {
+      const palette = isLightThemeActive() ? DEPT_COLORS_LIGHT : DEPT_COLORS;
+      return palette[(idx >= 0 ? idx : 0) % palette.length];
+    }
+
+    // === Color palette for waste types (by material category, Light & Dark adaptive) ===
     function getWasteTypeColor(name) {
       const n = (name || '').toLowerCase();
+      if (isLightThemeActive()) {
+        if (n.includes('กระดาษ'))       return { dot: '📄', bg: '#fffbeb', color: '#b45309', border: '#f59e0b' };
+        if (n.includes('pet') || (n.includes('พลาสติก') && (n.includes('ใส') || n.includes('ขวด'))))
+                                        return { dot: '🫙', bg: '#eff6ff', color: '#1d4ed8', border: '#3b82f6' };
+        if (n.includes('พลาสติก'))      return { dot: '♻️', bg: '#ecfeff', color: '#0e7490', border: '#06b6d4' };
+        if (n.includes('เหล็ก'))        return { dot: '🔩', bg: '#fef2f2', color: '#b91c1c', border: '#ef4444' };
+        if (n.includes('อลูมิเนียม') || n.includes('อลูมิเนี่ยม') || n.includes('กระป๋อง'))
+                                        return { dot: '🥫', bg: '#faf5ff', color: '#7e22ce', border: '#a855f7' };
+        if (n.includes('ขวด'))          return { dot: '🍶', bg: '#f0fdf4', color: '#15803d', border: '#22c55e' };
+        if (n.includes('สาย') || n.includes('ยาง'))
+                                        return { dot: '⚫', bg: '#f1f5f9', color: '#334155', border: '#64748b' };
+        if (n.includes('ถุง'))          return { dot: '🛍️', bg: '#fdf2f8', color: '#be185d', border: '#ec4899' };
+        return                            { dot: '📦', bg: '#f8fafc', color: '#334155', border: '#94a3b8' };
+      }
       if (n.includes('กระดาษ'))       return { dot: '📄', bg: '#1a1505', color: '#fbbf24', border: '#78350f' };
       if (n.includes('pet') || (n.includes('พลาสติก') && (n.includes('ใส') || n.includes('ขวด'))))
                                       return { dot: '🫙', bg: '#05101a', color: '#60a5fa', border: '#1e40af' };
@@ -6179,13 +7474,14 @@ ${itemsListText}
 
     function populateSellEntryDropdowns(preserveSelection = false) {
       sortAllMasterData();
+      const lightMode = isLightThemeActive();
 
       const deptSelect = document.getElementById('sell-department');
       if (deptSelect) {
         const prevVal = preserveSelection ? deptSelect.value : '';
         deptSelect.innerHTML = '<option value="">-- กรุณาเลือก --</option>';
         localDB.departments.forEach((d, idx) => {
-          const c = DEPT_COLORS[idx % DEPT_COLORS.length];
+          const c = getDeptColorStyle(idx);
           const opt = document.createElement('option');
           opt.value = d.name;
           opt.textContent = `${c.dot} ${d.id} - ${d.name}`;
@@ -6206,8 +7502,8 @@ ${itemsListText}
           const opt = document.createElement('option');
           opt.value = s.name;
           opt.textContent = `🏪 ${s.name}`;
-          opt.style.backgroundColor = '#0a1520';
-          opt.style.color = '#67e8f9';
+          opt.style.backgroundColor = lightMode ? '#ecfeff' : '#0a1520';
+          opt.style.color = lightMode ? '#0e7490' : '#67e8f9';
           storeSelect.appendChild(opt);
         });
         if (prevVal) {
@@ -6285,14 +7581,14 @@ ${itemsListText}
       if (!select) return;
       const val = (select.value || '').trim();
       if (!val) {
-        select.style.color = '';
-        select.style.borderColor = '';
+        select.style.removeProperty('color');
+        select.style.removeProperty('border-color');
         return;
       }
       const idx = (localDB.departments || []).findIndex(d => String(d.name || '').trim() === val);
-      const c = DEPT_COLORS[(idx >= 0 ? idx : 0) % DEPT_COLORS.length];
-      select.style.color = c.color;
-      select.style.borderColor = c.border;
+      const c = getDeptColorStyle(idx);
+      select.style.setProperty('color', c.color, 'important');
+      select.style.setProperty('border-color', c.border, 'important');
     }
 
     function syncWasteSearchInputFromSelect() {
@@ -6300,18 +7596,18 @@ ${itemsListText}
       if (!select) return;
       const val = (select.value || '').trim();
       if (!val) {
-        select.style.color = '';
-        select.style.borderColor = '';
+        select.style.removeProperty('color');
+        select.style.removeProperty('border-color');
         return;
       }
       const w = (localDB.waste_types || []).find(item => String(item.id) === val);
       if (w) {
         const c = getWasteTypeColor(w.name);
-        select.style.color = c.color;
-        select.style.borderColor = c.border;
+        select.style.setProperty('color', c.color, 'important');
+        select.style.setProperty('border-color', c.border, 'important');
       } else {
-        select.style.color = '';
-        select.style.borderColor = '';
+        select.style.removeProperty('color');
+        select.style.removeProperty('border-color');
       }
     }
 
@@ -6361,7 +7657,7 @@ ${itemsListText}
 
       const frag = document.createDocumentFragment();
       matches.forEach(({ dept, origIdx }, renderIdx) => {
-        const c = DEPT_COLORS[origIdx % DEPT_COLORS.length];
+        const c = getDeptColorStyle(origIdx);
         const isSelected = (String(dept.name || '').trim() === selectedVal);
         const div = document.createElement('div');
         div.className = `combo-option-item px-3.5 py-3 rounded-xl flex items-center justify-between gap-2 font-bold ${renderIdx === 0 && kw ? 'combo-active' : ''}`;
@@ -7269,6 +8565,13 @@ ${itemsListText}
         } else {
           existingChart.data.datasets = config.data.datasets;
         }
+        if (config.options && config.options.scales && existingChart.options && existingChart.options.scales) {
+          Object.keys(config.options.scales).forEach(axis => {
+            if (existingChart.options.scales[axis]) {
+              Object.assign(existingChart.options.scales[axis], config.options.scales[axis]);
+            }
+          });
+        }
         existingChart.update('none');
         return existingChart;
       }
@@ -7508,6 +8811,14 @@ ${itemsListText}
       if (elAvgWeight) elAvgWeight.textContent = `เฉลี่ย ${avgWeightPerSale.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} กก./ครั้ง`;
       if (elAvgTotal) elAvgTotal.textContent = `เฉลี่ย ฿${avgAmountPerSale.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/ครั้ง`;
 
+      const elHeroYear = document.getElementById('dash-hero-year');
+      if (elHeroYear) elHeroYear.textContent = selectedYear || 'ทุกปี';
+
+      const isLightChart = isLightThemeActive();
+      const chartTickColor = isLightChart ? '#475569' : '#94a3b8';
+      const chartGridColor = isLightChart ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.05)';
+      const chartDonutBorder = isLightChart ? '#ffffff' : (getActiveThemeId() === 'royal-aurora' ? '#13102b' : '#0f172a');
+
       // 2. BAR CHART: Waste weight by waste type (In-place update)
       const sortedWasteEntries = Object.entries(wasteWeightMap)
         .map(([k, v]) => [k, round2(v)])
@@ -7543,8 +8854,8 @@ ${itemsListText}
             animation: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { family: 'Kanit' } } },
-              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { family: 'Kanit' } } }
+              x: { grid: { display: false }, ticks: { color: chartTickColor, font: { family: 'Kanit' } } },
+              y: { grid: { color: chartGridColor }, ticks: { color: chartTickColor, font: { family: 'Kanit' } } }
             }
           }
         });
@@ -7562,7 +8873,7 @@ ${itemsListText}
               data: wasteWeights,
               backgroundColor: barBgColors,
               borderWidth: 2,
-              borderColor: '#0f172a'
+              borderColor: chartDonutBorder
             }]
           },
           options: {
@@ -7625,8 +8936,8 @@ ${itemsListText}
             animation: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { family: 'Kanit', size: 10 } } },
-              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { family: 'Kanit', size: 10 } } }
+              x: { grid: { display: false }, ticks: { color: chartTickColor, font: { family: 'Kanit', size: 10 } } },
+              y: { grid: { color: chartGridColor }, ticks: { color: chartTickColor, font: { family: 'Kanit', size: 10 } } }
             }
           }
         });
@@ -7649,7 +8960,7 @@ ${itemsListText}
               data: deptValues,
               backgroundColor: top10Colors.slice(0, deptLabels.length),
               borderWidth: 2,
-              borderColor: '#0f172a'
+              borderColor: chartDonutBorder
             }]
           },
           options: {
@@ -7818,8 +9129,8 @@ ${itemsListText}
               }
             },
             scales: {
-              x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { family: 'Kanit', size: 10 } } },
-              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { family: 'Kanit', size: 10 } } }
+              x: { grid: { display: false }, ticks: { color: chartTickColor, font: { family: 'Kanit', size: 10 } } },
+              y: { grid: { color: chartGridColor }, ticks: { color: chartTickColor, font: { family: 'Kanit', size: 10 } } }
             }
           }
         });
